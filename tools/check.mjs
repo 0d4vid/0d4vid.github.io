@@ -93,14 +93,28 @@ const listFile = join(ROOT, 'tools', 'forbidden.local.txt');
 if (!existsSync(listFile)) {
   console.log('note: tools/forbidden.local.txt not found, private-string check skipped');
 } else {
+  // A line starting with [site] applies to the page and the code only, not to downloadable documents
+  // such as the CV (which may name schools the page leaves out).
   const patterns = readFileSync(listFile, 'utf8').split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
-    .map(l => l.startsWith('=') ? new RegExp(l.slice(1)) : new RegExp(l, 'i'));
-  const tracked = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })
-    .split('\n').filter(f => f && /\.(html|css|js|mjs|py|md|json|txt|xml|webmanifest|svg|yml)$/.test(f) && !f.includes('node_modules'));
-  for (const f of tracked) {
-    if (!existsSync(join(ROOT, f))) continue;
+    .map((l, i) => {
+      const siteOnly = l.startsWith('[site]');
+      if (siteOnly) l = l.slice(6).trim();
+      return { n: i + 1, siteOnly, re: l.startsWith('=') ? new RegExp(l.slice(1)) : new RegExp(l, 'i') };
+    });
+  const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n').filter(f => f && !f.includes('node_modules') && existsSync(join(ROOT, f)));
+  for (const f of files.filter(f => /\.(html|css|js|mjs|py|md|json|txt|xml|webmanifest|svg|yml)$/.test(f))) {
     const text = read(f);
-    for (const re of patterns) if (re.test(text)) fail(f, `contains a private string (pattern #${patterns.indexOf(re) + 1})`);
+    for (const p of patterns) if (p.re.test(text)) fail(f, `contains a private string (pattern #${p.n})`);
+  }
+  // PDFs are compressed, so their text is extracted with pypdf (pip install pypdf) before the scan
+  for (const f of files.filter(f => f.endsWith('.pdf'))) {
+    let text;
+    try {
+      text = execFileSync('python', ['-c', 'import sys, pypdf; print("\\n".join(p.extract_text() or "" for p in pypdf.PdfReader(sys.argv[1]).pages))', join(ROOT, f)], { encoding: 'utf8' });
+    } catch { fail(f, 'could not read the PDF text (is pypdf installed?)'); continue; }
+    if (!text.trim()) fail(f, 'PDF has no extractable text, so it cannot be checked');
+    for (const p of patterns) if (!p.siteOnly && p.re.test(text)) fail(f, `contains a private string (pattern #${p.n})`);
   }
 }
 

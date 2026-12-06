@@ -33,7 +33,7 @@
     heroSecondary: 'Voir mes projets',
 
     introLabel: 'Présentation',
-    statement: "Je conçois des systèmes d'IA et des automatisations qui retirent le travail répétitif des mains des équipes : des assistants qui répondent à partir de vos propres documents, des modèles testés face à des références honnêtes, des workflows qui transforment une demande en document fini, et les sites web qui mettent le tout entre les mains des gens.",
+    statement: "Je conçois des systèmes d'IA et des automatisations qui retirent le travail répétitif des mains des équipes : des assistants qui répondent à partir de vos propres documents, des modèles testés face à des références honnêtes, des workflows qui mènent une tâche de l'entrée au résultat final, et les sites web qui mettent le tout entre les mains des gens.",
 
     expertiseEyebrow: 'Expertise',
     expertiseTitle: 'Mes domaines.',
@@ -45,7 +45,7 @@
     exp2Link: "Voir l'étude de recommandation",
     exp3Title: 'Automatisation de workflows',
     exp3Text: "Des pipelines qui mènent une tâche récurrente de l'entrée au résultat final, pour que personne n'ait à recopier des données d'un onglet à l'autre. Un webhook ou un dossier en entrée, des agents IA au milieu, un document, un fichier ou un message en sortie.",
-    exp3Link: 'Voir le générateur de documents',
+    exp3Link: 'Voir le classeur de factures',
     exp4Title: 'Données et web',
     exp4Text: "Nettoyage, analyse et tableaux de bord d'un côté ; des sites rapides et responsive de l'autre. L'essentiel de mon travail web est écrit à la main en HTML, SCSS et JavaScript, pensé pour charger vite et bien se lire sur téléphone.",
     exp4Link: 'Voir les sites web',
@@ -59,31 +59,17 @@
     tagResearch: 'Recherche',
     tagPrototype: 'Prototype',
     tagOpenSource: 'Open source',
-    tagAutomation: 'Automatisation',
 
     recsysAlt: "Page du tableau de bord de l'étude montrant l'audit des résultats du modèle hybride",
     recsysMetric: "des lectures portent sur des articles de moins d'un jour",
     recsysTitle: 'Recommandation hybride pour une plateforme de contenu en entreprise',
     recsysSub: "Cinq approches comparées sur 72 312 interactions réelles. La plus simple l'a emporté, et l'audit explique pourquoi.",
-    flowCorpus: 'Q&R duala et bassa',
-    flowChat: 'Chat web · Telegram',
     langappMetric: 'lignes de questions-réponses construites à la main',
     langappTitle: "LangApp, un assistant d'apprentissage du duala et du bassa",
     langappSub: 'Un chatbot à recherche augmentée qui répond aux questions sur deux langues camerounaises à partir d’un petit corpus soigné.',
-    flowInvoices: 'Photos de factures',
-    flowFields: 'Date · fournisseur · montant',
-    flowFiled: 'Renommées et classées',
-    flowCsv: 'Rapport CSV',
     invoiceMetric: 'champs lus sur chaque image : date, fournisseur, montant',
     invoiceTitle: 'Classeur de factures',
     invoiceSub: 'Déposez des photos de factures dans un dossier. Gemini lit chacune, l’outil la renomme et la classe, puis rédige un rapport de dépenses.',
-    flowExtract: 'Agent 1 · extraction',
-    flowWrite: 'Agent 2 · rédaction',
-    flowTemplate: 'Modèle Word',
-    flowDoc: 'Document final',
-    cdcMetric: "nœuds n8n, d'un webhook à un document fini",
-    cdcTitle: 'Générateur de cahiers des charges',
-    cdcSub: 'Envoyez une description technique à un webhook et recevez un cahier des charges complet, rédigé en français soutenu, dans le modèle du client.',
 
     statusLive: 'En ligne',
     statusConcept: 'Concept',
@@ -92,7 +78,7 @@
     flashartAlt: "Page d'accueil de Flashart : Flashart Digital Studio",
     flashartText: 'Site pour une agence créative à Douala : 50 pages, dont 14 pages de projets, écrites en HTML et SCSS avec Bootstrap, des carrousels Swiper et un formulaire de contact en PHP.',
     exploraAlt: "Page d'accueil d'Explora SARL : des fondations sûres pour des projets durables",
-    exploraText: "Site pour un bureau d'études géotechniques : accueil, services, à propos et contact, construit en site statique qui charge vite.",
+    exploraText: "Site pour un bureau d'études géotechniques, conçu dans Figma et construit en site statique rapide : accueil, services, à propos et contact.",
     messagerAlt: 'Page concept du Messager : un message culinaire pour vos sens',
     messagerText: "Proposition de refonte pour un restaurant de Douala : une page avec l'histoire, le menu, une galerie, les salons privés et les réservations, réalisée avec Tailwind et GSAP.",
     okukoAlt: 'Page concept Okuko : 100 % camer',
@@ -140,12 +126,13 @@
     step4Text: "Des tests sur des cas réels, une documentation courte et une prise en main avec les personnes qui vont l'utiliser. Vous gardez le code, les comptes et le savoir-faire.",
 
     stackEyebrow: 'Outils',
-    stackLead: 'Les outils derrière les projets de cette page, regroupés par usage.',
+    stackLead: 'Les outils avec lesquels je travaille, regroupés par usage.',
     stackAi: 'IA et machine learning',
     stackData: 'Données',
     stackAuto: 'Automatisation et back-end',
     stackWeb: 'Web',
-    stackTools: 'Outils du quotidien',
+    stackMobile: 'Mobile',
+    stackTools: 'Design et outils du quotidien',
     telegramBots: 'Bots Telegram',
 
     faqTitle: 'Questions.',
@@ -190,7 +177,7 @@
     recsysOutcome1: "La première comparaison donnait les hybrides gagnants. L'audit a montré que les modèles ne classaient pas les mêmes candidats, et que le gain venait d'un artefact de normalisation. Une fois le protocole corrigé et les hypothèses pré-enregistrées, la récence est arrivée en tête.",
     recsysOutcome2: "Les données l'expliquent : 61,9 % des interactions portent sur un article de moins de 24 heures, et 89,5 % des cibles du test sont des articles jamais vus à l'entraînement, si bien que les signaux collaboratifs n'ont jamais le temps de se former. Un gain mesuré en validation ne s'est pas non plus répliqué sur le jeu de test mis de côté, et c'est exactement pour cela qu'il l'avait été.",
 
-    langappRole: 'Collecte des données, pipeline, bots',
+    langappRole: 'En solo : données, pipeline, bots',
     langappStatus: 'Prototype fonctionnel, en pause',
     langappContext: "Le duala et le bassa ont très peu de ressources numériques, et les chatbots généralistes répondent mal aux questions à leur sujet. Je voulais voir jusqu'où la recherche augmentée pouvait aller avec un petit corpus constitué à la main.",
     langappF1: 'Des paires de questions-réponses en duala et en bassa, plus un lexique anglais–bassa',
@@ -200,6 +187,8 @@
     langappF5: 'Servi dans un chat web Flask et un bot Telegram',
     langappBuilt: "Le corpus compte environ 3 100 lignes, générées et nettoyées avec de petits scripts Python. Le pipeline vit dans Langflow, et les deux interfaces appellent le même flux : le bot et le chat web se comportent donc toujours de la même façon.",
     langappOutcome: "Un prototype fonctionnel qui répond à partir de son corpus dans les deux interfaces. Il est en pause pour l'instant ; la prochaine étape est un jeu de données plus large construit à partir de dictionnaires.",
+    langappAlt: "Le chat web de LangApp, sous le nom Project Luma, en attente d'une question",
+    langappCaption: 'La page du chat web. Elle envoie chaque question au flux Langflow via son API.',
 
     invoiceContext: "La comptabilité commence par une pile de factures et de reçus sans ordre particulier, photographiés ou scannés, avec des noms de fichiers qui ne disent rien.",
     invoiceF1: 'Les images de factures arrivent dans un dossier d’entrée',
@@ -209,15 +198,8 @@
     invoiceF5: 'Un rapport de dépenses CSV est produit pour tout le lot',
     invoiceBuilt: "Le même module central alimente une application Streamlit, pour traiter un lot et télécharger le rapport, et un script en ligne de commande pour le même travail.",
     invoiceOutcome: 'Un petit outil complet qui transforme un dossier d’images en archive triée et en tableur. Le code est public.',
-
-    cdcContext: "Rédiger un cahier des charges à partir d'une proposition technique, c'est remettre les mêmes informations en forme dans un modèle fixe, section par section.",
-    cdcF1: 'Un webhook reçoit la description technique',
-    cdcF2: 'L’agent 1 (Gemini) extrait chaque détail dans un schéma JSON fixe',
-    cdcF3: 'L’agent 2 (Gemini) rédige chaque section en français soutenu',
-    cdcF4: 'Un nœud de code remplit le modèle Word avec docxtemplater',
-    cdcF5: "L'appelant reçoit le document, ou une erreur explicite",
-    cdcBuilt: "Séparer l'extraction de la rédaction garde chaque prompt court et vérifiable : la sortie du premier agent est validée contre le schéma avant qu'une seule phrase soit rédigée. Le workflow tourne sur un n8n auto-hébergé dans Docker.",
-    cdcOutcome: "Un premier jet complet revient en une seule requête, déjà dans le modèle et prêt pour une relecture humaine.",
+    invoiceAlt: 'Le tableau de bord du classeur de factures : une boîte d’entrée vide, trois factures archivées et la date, le fournisseur et le montant lus sur chacune',
+    invoiceCaption: 'Le tableau de bord Streamlit après un passage sur trois factures d’exemple : la boîte d’entrée est vide et le rapport liste ce que Gemini a lu.',
   };
 
   /* The English copy is read from the page once, so switching back restores it exactly. */
@@ -468,7 +450,17 @@
     document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
   }
 
+  /* ── In-page links ───────────────────────────────────────── */
+  /* Sections skip layout until they come near the viewport (content-visibility in main.css). An
+     anchor jump needs real heights, so the first one lays out the whole page before scrolling. */
+  function initAnchors() {
+    const layoutAll = () => root.classList.add('cv-all');
+    if (location.hash.length > 1) layoutAll();
+    document.addEventListener('click', e => { if (e.target.closest('a[href^="#"]')) layoutAll(); }, true);
+  }
+
   /* ── Boot ───────────────────────────────────────────────── */
+  initAnchors();
   initPreloader();
   initSpotlight();
   initHeader();

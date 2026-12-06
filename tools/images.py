@@ -13,6 +13,9 @@ OUT = Path(__file__).resolve().parent.parent / 'assets' / 'img'
 SHOTS = HOME / 'Pictures' / 'Images_Screenshots'
 DASH = HOME / 'Documents' / 'PFA-B3-IABD' / 'reports' / 'captures'
 GALLERY = HOME / 'Documents' / 'codeconnect 2026' / 'public' / 'gallery'
+# Captures of the running apps (1600 x 830), kept in the repo: the LangApp web chat page and the
+# invoice classifier's Streamlit dashboard showing the report of a real run.
+SOURCES = Path(__file__).resolve().parent / 'sources'
 
 # The dashboard header (title, subtitle with school and company, tabs) is cropped away.
 DASH_BODY = (0, 270, 1600, 1100)
@@ -26,6 +29,8 @@ IMAGES = [
     ('work/recsys-corpus', DASH / 'dashboard_2_le_corpus.png', DASH_BODY, (800, 1600)),
     ('work/recsys-audit', DASH / 'dashboard_3_laudit.png', DASH_BODY, (800, 1600)),
     ('work/recsys-recommend', DASH / 'dashboard_1_recommander.png', DASH_BODY, (800, 1600)),
+    ('work/langapp', SOURCES / 'langapp-chat.png', None, (800, 1600)),
+    ('work/invoice', SOURCES / 'invoice-dashboard.png', None, (800, 1600)),
     ('codeconnect/room', GALLERY / 'codeconnect-2025-02.webp', None, (800, 1200)),
     ('codeconnect/builders', GALLERY / 'codeconnect-2025-03.webp', None, (800, 1200)),
     ('codeconnect/team', GALLERY / 'codeconnect-2025-08.webp', None, (800, 1200)),
@@ -34,8 +39,10 @@ IMAGES = [
 ]
 
 
-def main():
+def main(only=None):
     for slug, src, crop, widths in IMAGES:
+        if only and slug not in only:
+            continue
         im = Image.open(src).convert('RGB')
         if crop:
             im = im.crop(crop)
@@ -52,4 +59,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(sys.argv[1:] or None)

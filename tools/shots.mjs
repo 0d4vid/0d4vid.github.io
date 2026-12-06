@@ -30,6 +30,7 @@ for (const [label, width, height, mobile] of [['desktop', 1440, 900, false], ['m
   const tab = await open(width, height, mobile);
   await tab.evaluate(async () => {
     for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); }
+    document.documentElement.classList.add('cv-all');   // lay out every section, a full-page shot never scrolls
     document.querySelectorAll('img[loading=lazy]').forEach(i => { i.loading = 'eager'; });
     await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
     scrollTo(0, 0); await new Promise(r => setTimeout(r, 1800));

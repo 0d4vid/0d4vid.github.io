@@ -318,6 +318,11 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
 .page-shell:focus { outline: none; }
 
 .section { max-width: var(--container); margin: 0 auto; padding: var(--section-y) var(--gutter); border-top: 1px solid var(--rule); scroll-margin-top: 60px; }
+/* Sections far from the viewport skip layout and paint until they come near (big win on phones).
+   The browser remembers each section's real height once it has been rendered. */
+.section { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+/* Before an in-page jump every section is laid out once, so the target position is exact */
+.cv-all .section { content-visibility: visible; }
 .section-head {
   display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; row-gap: 20px;
   align-items: baseline; margin-bottom: var(--head-gap);
@@ -392,6 +397,14 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
 .case-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(48px, 5vw, 72px) clamp(24px, 3vw, 40px); }
 .case:nth-child(even) { margin-top: clamp(0px, 6vw, 96px); }
 .case { scroll-margin-top: 90px; }
+/* An odd last case spans the row: screenshot on the left, text on the right */
+@media (min-width: 861px) {
+  .case:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .case:last-child:nth-child(odd) .case-open { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 3vw, 40px); align-content: start; }
+  .case:last-child:nth-child(odd) .case-media { grid-row: 1 / span 6; }
+  .case:last-child:nth-child(odd) .case-open > :not(.case-media) { grid-column: 2; }
+  .case:last-child:nth-child(odd) .case-metric { padding-top: 8px; }
+}
 .case-open {
   display: grid; gap: 14px; width: 100%; padding: 0; border: 0; background: none; color: inherit;
   text-align: left; cursor: pointer; font: inherit;
@@ -408,24 +421,7 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
 .case-open:hover .case-media img, .case-open:focus-visible .case-media img,
 .site-card:hover .site-media img, .photo-strip li:hover img, .portrait:hover img { filter: grayscale(0); transform: scale(1.03); }
 /* Screenshots keep their own proportions (1600 x 830) so nothing is cropped */
-.case-media:has(picture), .site-media { aspect-ratio: 1600 / 830; }
-.case-media-flow { display: flex; align-items: center; justify-content: center; padding: 8%; }
-.case-media-flow::before {
-  content: ""; position: absolute; inset: 0; opacity: .5;
-  background-image: radial-gradient(#17171722 1px, transparent 1px); background-size: 18px 18px;
-}
-.flow-mini { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; width: min(100%, 300px); }
-.flow-mini span {
-  position: relative; padding: 9px 14px; background: var(--paper); border: 1px solid var(--rule-strong);
-  font: 500 0.72rem/1.3 var(--font-mono); color: var(--ink); text-align: center; transition: transform .5s var(--ease-out);
-}
-.flow-mini span + span { margin-top: 18px; }
-.flow-mini span + span::before {
-  content: ""; position: absolute; left: 50%; top: -19px; width: 1px; height: 18px; background: var(--ink-3);
-}
-.flow-mini span:last-child { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-.case-open:hover .flow-mini span:nth-child(odd) { transform: translateX(-6px); }
-.case-open:hover .flow-mini span:nth-child(even) { transform: translateX(6px); }
+.case-media, .site-media { aspect-ratio: 1600 / 830; }
 .case-metric { display: flex; align-items: baseline; gap: 12px; color: var(--ink-3); font: 400 0.78rem/1.4 var(--font-mono); }
 .case-metric strong { color: var(--ink); font: 800 clamp(2.4rem, 4vw, 3.6rem)/1 var(--font-display); letter-spacing: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .case-title { font: 600 clamp(1.25rem, 1.9vw, 1.65rem)/1.2 var(--font-body); letter-spacing: -0.025em; color: var(--ink); text-wrap: balance; }
@@ -504,6 +500,7 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
 }
 .tool-grid li:hover { background: #fff; border-color: var(--rule-strong); }
 .tool-grid svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.tool-mark { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; border: 1.5px solid currentColor; border-radius: 4px; font: 700 0.62rem/1 var(--font-mono); }
 
 /* ── 16. FAQ ─────────────────────────────────────────────── */
 .faq { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
@@ -624,7 +621,6 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
   .expertise-item h3 { margin-bottom: 14px; }
   .case-grid { grid-template-columns: 1fr; }
   .case:nth-child(even) { margin-top: 0; }
-  .case-media-flow { aspect-ratio: auto; padding: 40px 8%; }
   .web-grid { grid-template-columns: 1fr; }
   .site-card, .site-card:nth-child(-n+2) { grid-column: auto; }
   .chq-grid { display: block; }

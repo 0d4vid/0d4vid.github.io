@@ -6,10 +6,12 @@ import { join } from 'node:path';
 import * as si from 'simple-icons';
 import { ROOT } from './lib.mjs';
 
-export const SLUGS = ['python', 'pytorch', 'tensorflow', 'scikitlearn', 'huggingface', 'langchain', 'langflow',
-  'mistralai', 'googlegemini', 'ollama', 'mlflow', 'streamlit', 'pandas', 'numpy', 'jupyter', 'postgresql', 'mongodb',
-  'n8n', 'fastapi', 'flask', 'django', 'nodedotjs', 'docker', 'telegram', 'html5', 'sass', 'javascript', 'typescript',
-  'react', 'nextdotjs', 'tailwindcss', 'bootstrap', 'gsap', 'figma', 'git', 'github', 'linux', 'notion'];
+export const SLUGS = ['python', 'pytorch', 'tensorflow', 'scikitlearn', 'huggingface', 'langchain',
+  'langflow', 'mistralai', 'googlegemini', 'ollama', 'mlflow', 'pandas', 'numpy', 'jupyter', 'streamlit',
+  'postgresql', 'mongodb', 'airtable', 'n8n', 'zapier', 'postman', 'fastapi', 'flask', 'django', 'nodedotjs',
+  'php', 'dotnet', 'docker', 'telegram', 'html5', 'css', 'sass', 'javascript', 'typescript', 'react',
+  'nextdotjs', 'tailwindcss', 'bootstrap', 'gsap', 'kotlin', 'flutter', 'android', 'ios', 'git', 'github',
+  'linux', 'figma', 'notion', 'jira'];
 
 const icons = SLUGS.map(s => si['si' + s[0].toUpperCase() + s.slice(1)]);
 const symbols = icons.map(i => `<symbol id="si-${i.slug}" viewBox="0 0 24 24"><path d="${i.path}"/></symbol>`).join('');

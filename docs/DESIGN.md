@@ -54,6 +54,8 @@ Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is
 
 There are no scroll listeners and no animation libraries. `tools/check.mjs` fails on a scroll listener.
 
+Sections use `content-visibility: auto`, so phones skip laying out what is far below the fold. An anchor jump needs real heights, so the first in-page link click (or a `#hash` on load) adds `.cv-all`, which lays out every section once before the browser scrolls. `tools/behave.mjs` checks that every link lands on its target.
+
 ## Components
 
 - **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Each one has Context, What I built and Outcome, plus a note when the repository is private.
@@ -74,7 +76,7 @@ Order of detection: `?lang=` in the URL, then the saved choice, then an English 
 3. Work that was never commissioned is labelled **Concept** (an unsolicited redesign) or **Proposal** (pitched and not taken up). Live sites are labelled **Live** and linked.
 4. Repositories are linked only when they are public. Otherwise the case study says the code is private and can be shown on a call.
 5. Results are reported honestly, including what did not work (for example the hybrid recommender that lost to the recency baseline).
-6. Only the public phone number is used. The private details that must never appear are listed in `tools/forbidden.local.txt`, which is kept out of git; `tools/check.mjs` scans every tracked text file for them.
+6. Only the public phone number is used. The private details that must never appear are listed in `tools/forbidden.local.txt`, which is kept out of git; `tools/check.mjs` scans every text file and every PDF (the CV included) for them.
 7. Plain words: no "elevate", "seamless", "unleash" or "cutting-edge"; no exclamation marks; sentence case for headings in the copy, uppercase only through CSS.
 
 ## Images
