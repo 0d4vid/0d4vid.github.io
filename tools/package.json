@@ -1,0 +1,19 @@
+{
+  "name": "portfolio-tools",
+  "private": true,
+  "type": "module",
+  "description": "Verification and build tools for the portfolio (not deployed)",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node check.mjs",
+    "shots": "node shots.mjs",
+    "lighthouse": "node lighthouse.mjs"
+  },
+  "devDependencies": {
+    "chrome-launcher": "^1.2.0",
+    "lighthouse": "^12.8.2",
+    "puppeteer-core": "^24.0.0",
+    "terser": "^5.48.0",
+    "lightningcss": "^1.30.0"
+  }
+}
