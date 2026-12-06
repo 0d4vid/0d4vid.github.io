@@ -1,29 +1,47 @@
 ﻿# Nonagni David's portfolio
 
-Portfolio v2 redesigns the sections below the existing hero. It uses a light monochrome palette, three service groups, three featured projects, an expandable archive, a short introduction, a four-step process, a full stack with 42 brand icons, and direct contact links.
+The single-page portfolio published at https://0d4vid.is-a.dev/ from the `main` branch with GitHub Pages. English by default, French through the toggle or `?lang=fr`.
 
-The original hero markup, artwork, and animation functions are preserved. English and French are supported throughout the page and project dialogs. All eleven projects remain available.
+Sections: hero, statement, expertise, selected work (four AI and data case studies, five websites), CodingHQ and CodeConnect, about, process, stack, FAQ and contact.
 
 ## Local preview
 
-Run `python -m http.server 5186 --bind 127.0.0.1` from the repository and open http://127.0.0.1:5186. No build or package installation is required.
+```sh
+python -m http.server 5186 --bind 127.0.0.1
+```
+
+Then open http://127.0.0.1:5186. The site itself needs no build or install to run.
 
 ## Files
 
-- `index.html`: page structure and English fallback copy.
-- `assets/css/style.css` and `style.min.css`: original styles, including the preserved hero. The page loads the minified version.
-- `assets/css/portfolio-v2.css`: redesigned sections, navigation, and project dialogs.
-- `assets/js/script.js`: bilingual content, hero animation, navigation, and project dialogs.
-- `assets/js/script.min.js`: deployed JavaScript; regenerate with Terser after editing the source. Bump its query version in index.html when publishing an update.
-- `assets/images` and `assets/screenshots`: original portrait, hero image, and project images.
+- `index.html`: the page, its English copy, the case-study dialogs, meta tags and JSON-LD.
+- `assets/css/main.css`: every style. The page loads the minified `main.min.css`.
+- `assets/js/main.js`: French dictionary, typewriter, preloader, menu, dialogs, reveals and counters. The page loads `main.min.js`.
+- `assets/img`: project screenshots, event photos and the portrait (AVIF and WebP), plus `og.jpg`, the social preview.
+- `assets/images`: the hero artwork and the portrait source.
+- `assets/icons`: favicons, the monogram and `stack.svg`, the sprite of stack icons.
+- `assets/fonts`: self-hosted fonts with their licences.
+- `docs/DESIGN.md`: tokens, components, motion and the copy rules. Read it before changing the page.
 
-GSAP, ScrollTrigger, and fonts load from the existing external providers. The redesign adds no dependencies.
+## Tools
 
-## Verification
+Setup once: `cd tools && npm install`. Chrome must be installed.
 
-Check syntax with `node --check assets/js/script.js` and `node --check assets/js/script.min.js`. In a browser, check both languages, desktop and mobile layouts, the project archive, dialog opening and Escape dismissal, focus return, navigation, and contact links.
+| Command | What it does |
+|---|---|
+| `node tools/build.mjs` | Minifies CSS and JS and updates the `?v=` hashes in `index.html`. Run after editing `main.css` or `main.js`. |
+| `node tools/check.mjs` | Static checks: one h1, unique ids, image sizes and alt text, broken references, no third-party requests, no scroll listeners, French keys, minified files up to date, weight budget, private strings. |
+| `node tools/lighthouse.mjs` | Lighthouse in English and French, mobile and desktop. Passes at performance 90 and 100 elsewhere. |
+| `node tools/shots.mjs [dir] [lang]` | Full-page captures (desktop and mobile), two case studies and the open menu; fails on any JS error. |
+| `node tools/hero.mjs <dir>` and `python tools/diff.py <a> <b>` | Hero captures at 14 widths and a pixel diff, to prove a change left the hero alone. |
+| `node tools/og.mjs` | Renders `tools/og.html` into `assets/img/og.jpg`. |
+| `python tools/images.py` | Rebuilds the responsive images from the originals on David's machine. |
+| `node tools/icons.mjs` | Rebuilds the stack icon sprite. |
 
-The site is published from `main` at https://0d4vid.is-a.dev/. The previous version is preserved on `portfolio-v1`.
+`tools/forbidden.local.txt` lists private details that must never be published. It is not in git; without it, `check.mjs` skips that rule and says so.
 
-See `SEO-AUDIT.md` for the comparison with the original SEO configuration.
+## Before publishing
 
+1. `node tools/build.mjs`
+2. `node tools/check.mjs` and `node tools/lighthouse.mjs`
+3. Look at both languages on a phone and a desktop.

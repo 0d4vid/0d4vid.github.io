@@ -1,16 +1,30 @@
-# Portfolio v2 SEO check
+# SEO check, portfolio v3
 
-Checked against the existing main branch on 2026-09-06.
+Checked on the `portfolio-v3` branch on 2026-12-06, before deployment.
 
-Preserved without content changes:
+## Kept from the live site
 
-- Page title, description, keywords, robots directives, and Google verification meta tag.
-- Canonical URL and English, French, and x-default hreflang links.
-- Open Graph and Twitter metadata, including social preview image URLs.
-- Person JSON-LD structured data.
-- robots.txt, sitemap.xml, CNAME, and the Google verification HTML file.
-- Original hero markup and the single H1.
+- Canonical URL `https://0d4vid.is-a.dev/`, the Google verification meta tag and file, `robots.txt`, `sitemap.xml` and `CNAME`.
+- The hero markup and its single `<h1>`.
 
-The redesign keeps text in the HTML, retains all eleven projects, and restores the original stack. Logo images have fixed dimensions and lazy loading. New scroll entrances respect reduced-motion preferences and leave content visible if animation is unavailable.
+## Changed
 
-This verifies configuration and on-page structure. Search rankings and indexing were not measured, and the branch has not been deployed.
+- Title and description now match the AI/ML engineer positioning used on LinkedIn. The description is 154 characters, so search results show it whole.
+- Open Graph and Twitter tags are complete: `og:site_name`, `og:locale` (`en_US`, alternate `fr_FR`) and a dedicated 1200 × 630 preview image (`assets/img/og.jpg`, rendered from `tools/og.html`). Twitter tags use `name=`, as Twitter expects.
+- JSON-LD is one `@graph`: `Person` (job title, CodingHQ as employer and occupation, GitHub and LinkedIn in `sameAs`, languages), `WebSite`, and `FAQPage`, which mirrors the five questions on the page.
+- Every case study is written in the HTML inside a native `<dialog>`, so crawlers read the full text without running JavaScript. The earlier version built them from JavaScript.
+- No hreflang links. French is the same URL with `?lang=fr`, switched in the browser; declaring it as a separate page would point search engines at a URL whose canonical is the English page.
+- `sitemap.xml` `lastmod` and the web manifest name are updated.
+
+## Measured
+
+`node tools/lighthouse.mjs`, local server with gzip:
+
+| Page | Mode | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|---|
+| `?lang=en` | mobile | 96 | 100 | 100 | 100 |
+| `?lang=en` | desktop | 100 | 100 | 100 | 100 |
+| `?lang=fr` | mobile | 95 | 100 | 100 | 100 |
+| `?lang=fr` | desktop | 100 | 100 | 100 | 100 |
+
+CLS stays at or under 0.002. These are lab numbers on one machine; search rankings and indexing were not measured. After deployment, run the Rich Results Test on the live URL to confirm the `FAQPage` markup.
