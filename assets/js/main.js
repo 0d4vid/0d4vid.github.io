@@ -258,12 +258,13 @@
   function setLang(next) {
     lang = next;
     root.lang = lang;
-    textNodes.forEach(el => { el.textContent = t(el.dataset.i18n); });
-    attrNodes.forEach(el => attrPairs(el).forEach(([attr, key]) => el.setAttribute(attr, t(key))));
+    /* Only touch what changes, so loading in English does not re-lay out the whole page */
+    textNodes.forEach(el => { const v = t(el.dataset.i18n); if (el.textContent !== v) el.textContent = v; });
+    attrNodes.forEach(el => attrPairs(el).forEach(([attr, key]) => { const v = t(key); if (el.getAttribute(attr) !== v) el.setAttribute(attr, v); }));
     document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
       btn.textContent = lang === 'en' ? 'FR' : 'EN';
       btn.lang = lang === 'en' ? 'fr' : 'en';
-      btn.setAttribute('aria-label', lang === 'en' ? 'Passer en français' : 'Switch to English');
+      btn.setAttribute('aria-label', lang === 'en' ? 'FR, passer en français' : 'EN, switch to English');
     });
     syncMenuLabel();
     restartTypewriter();
@@ -447,7 +448,12 @@
 
   function initCounters() {
     if (reduceMotion) return;
+    const seen = new WeakSet();
     const io = new IntersectionObserver(entries => entries.forEach(e => {
+      /* The first report is the starting state: a number already on screen stays put */
+      const first = !seen.has(e.target);
+      seen.add(e.target);
+      if (first && e.isIntersecting) { io.unobserve(e.target); return; }
       if (!e.isIntersecting) return;
       io.unobserve(e.target);
       const el = e.target, end = Number(el.dataset.count), start = performance.now(), dur = 1400;
@@ -458,11 +464,8 @@
         if (p < 1) requestAnimationFrame(step);
       })(start);
     }), { threshold: 0.6 });
-    /* Only count numbers that start below the fold; anything already visible stays put.
-       The final value stays in the HTML until the count starts, so it is never stuck at 0. */
-    document.querySelectorAll('[data-count]').forEach(el => {
-      if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
-    });
+    /* The final value stays in the HTML until the count starts, so it is never stuck at 0 */
+    document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
   }
 
   /* ── Boot ───────────────────────────────────────────────── */

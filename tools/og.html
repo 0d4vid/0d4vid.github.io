@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Source of assets/img/og.jpg (1200x630). Rendered by tools/og.mjs; not deployed as a page. -->
+<html lang="en"><head><meta charset="utf-8"><title>OG</title><style>
+@font-face { font-family: 'Big Shoulders Display'; src: url('../assets/fonts/big-shoulders-display-latin.woff2') format('woff2'); font-weight: 700 900; }
+@font-face { font-family: 'Syne'; src: url('../assets/fonts/syne-latin.woff2') format('woff2'); font-weight: 400 800; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../assets/fonts/jetbrains-mono-latin.woff2') format('woff2'); font-weight: 300 700; }
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; background: #f7f7f5; color: #111; font-family: 'Syne', sans-serif; }
+.bg { position: absolute; inset: -40px; background: url('../assets/images/background.avif') center / cover; filter: blur(16px) grayscale(1); opacity: .8; }
+.frame { position: absolute; inset: 36px; border: 1px solid #11111122; }
+.corner { position: absolute; width: 18px; height: 18px; border-color: #111; border-style: solid; }
+.tl { top: 36px; left: 36px; border-width: 1px 0 0 1px; } .tr { top: 36px; right: 36px; border-width: 1px 1px 0 0; }
+.bl { bottom: 36px; left: 36px; border-width: 0 0 1px 1px; } .br { bottom: 36px; right: 36px; border-width: 0 1px 1px 0; }
+.copy { position: absolute; left: 84px; right: 84px; top: 84px; bottom: 84px; display: flex; flex-direction: column; justify-content: space-between; }
+.top { display: flex; justify-content: space-between; align-items: center; font: 500 18px 'JetBrains Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: #333; }
+.mono { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 10px; background: #111; color: #fff; font: 700 17px 'JetBrains Mono', monospace; letter-spacing: 0; text-transform: none; }
+.name { font: 900 168px/.86 'Big Shoulders Display', sans-serif; text-transform: uppercase; }
+.name span { display: block; color: transparent; -webkit-text-stroke: 2px #111111aa; }
+.tag { font: 700 40px/1.1 'Syne', sans-serif; letter-spacing: -.01em; }
+</style></head><body>
+<div class="bg"></div><div class="frame"></div>
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+<div class="copy">
+  <div class="top"><span>AI/ML Engineer · Douala, Cameroon</span><span class="mono">~jno</span></div>
+  <div class="name">Nonagni<span>David</span></div>
+  <div class="tag">Build systems. Automate work.</div>
+</div>
+</body></html>
