@@ -61,7 +61,7 @@ Sections use `content-visibility: auto`, so phones skip laying out what is far b
 - **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Each one has Context, What I built and Outcome, plus a note when the repository is private.
 - **Mobile menu**: a full-height panel under the sticky header. Opening it moves focus to the first link, makes the page `inert` and locks scrolling; Escape closes it and gives focus back to the toggle.
 - **FAQ**: native `<details>`, mirrored in the `FAQPage` JSON-LD in the head. Change both together.
-- **Stack**: icons come from one SVG sprite (`assets/icons/stack.svg`, built by `tools/icons.mjs` from simple-icons).
+- **Stack**: icons come from one inline SVG sprite at the end of `index.html`, built by `tools/icons.mjs` from simple-icons. It is inline because browsers block `<use>` references to a separate SVG file when the page is opened from disk.
 
 ## Languages
 

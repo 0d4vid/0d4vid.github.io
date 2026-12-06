@@ -55,6 +55,12 @@ for (const [f, text] of [['main.css', css], ['main.js', js]]) {
   if (/(?:url\(|import\s|fetch\()\s*['"]?(?:https?:)?\/\//.test(text)) fail(f, 'loads something from another origin');
 }
 
+// Icons point into the inline sprite: a <use> into a separate file shows nothing when the page is opened from disk
+for (const m of html.matchAll(/<use\b[^>]*\bhref="([^"]*)"/g)) {
+  if (!m[1].startsWith('#')) fail('index.html', `<use href="${m[1]}"> points outside the page`);
+  else if (!ids.includes(m[1].slice(1))) fail('index.html', `<use href="${m[1]}"> has no matching symbol`);
+}
+
 // Motion runs on IntersectionObserver and CSS, never on scroll events
 if (/addEventListener\(\s*['"]scroll['"]|onscroll\s*=/.test(js)) fail('main.js', 'scroll listener found');
 
@@ -78,8 +84,8 @@ for (const { src, out } of ASSETS) {
 }
 
 // Weight budget for what the first visit downloads before images (uncompressed)
-const own = ['index.html', ...ASSETS.map(a => a.out), 'assets/icons/stack.svg'].reduce((n, f) => n + statSync(join(ROOT, f)).size, 0);
-if (own > 200 * 1024) fail('budget', `HTML + CSS + JS + icon sprite = ${Math.round(own / 1024)} KB > 200 KB`);
+const own = ['index.html', ...ASSETS.map(a => a.out)].reduce((n, f) => n + statSync(join(ROOT, f)).size, 0);
+if (own > 200 * 1024) fail('budget', `HTML (with the icon sprite) + CSS + JS = ${Math.round(own / 1024)} KB > 200 KB`);
 const imgs = execFileSync('git', ['ls-files', 'assets/img', 'assets/images'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 for (const f of imgs) {
   if (existsSync(join(ROOT, f)) && statSync(join(ROOT, f)).size > 300 * 1024) fail(f, `${Math.round(statSync(join(ROOT, f)).size / 1024)} KB > 300 KB`);

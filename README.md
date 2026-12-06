@@ -19,7 +19,7 @@ Then open http://127.0.0.1:5186. The site itself needs no build or install to ru
 - `assets/js/main.js`: French dictionary, typewriter, preloader, menu, dialogs, reveals and counters. The page loads `main.min.js`.
 - `assets/img`: project screenshots, event photos and the portrait (AVIF and WebP), plus `og.jpg`, the social preview.
 - `assets/images`: the hero artwork and the portrait source.
-- `assets/icons`: favicons, the monogram and `stack.svg`, the sprite of stack icons.
+- `assets/icons`: favicons and the monogram. The stack icons are an inline SVG sprite at the end of `index.html`.
 - `assets/fonts`: self-hosted fonts with their licences.
 - `docs/DESIGN.md`: tokens, components, motion and the copy rules. Read it before changing the page.
 
@@ -37,7 +37,7 @@ Setup once: `cd tools && npm install`. Chrome must be installed.
 | `node tools/hero.mjs <dir>` and `python tools/diff.py <a> <b>` | Hero captures at 14 widths and a pixel diff, to prove a change left the hero alone. |
 | `node tools/og.mjs` | Renders `tools/og.html` into `assets/img/og.jpg`. |
 | `python tools/images.py [slug ...]` | Rebuilds the responsive images from the originals on David's machine and the app captures in `tools/sources`. |
-| `node tools/icons.mjs` | Rebuilds the stack icon sprite. |
+| `node tools/icons.mjs` | Rebuilds the inline stack icon sprite in `index.html`. |
 
 `tools/forbidden.local.txt` lists private details that must never be published. It is not in git; without it, `check.mjs` skips that rule and says so.
 
