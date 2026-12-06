@@ -12,8 +12,9 @@
   "devDependencies": {
     "chrome-launcher": "^1.2.0",
     "lighthouse": "^12.8.2",
+    "lightningcss": "^1.30.0",
     "puppeteer-core": "^24.0.0",
-    "terser": "^5.48.0",
-    "lightningcss": "^1.30.0"
+    "simple-icons": "^16.39.0",
+    "terser": "^5.48.0"
   }
 }

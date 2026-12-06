@@ -1,0 +1,476 @@
+/* Nonagni David portfolio · main.js
+   English lives in the HTML; the French copy is the FR dictionary below.
+   Motion uses IntersectionObserver and CSS only: there is no scroll listener on purpose. */
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Copy ───────────────────────────────────────────────── */
+  const PHRASES = {
+    en: ['retrieval assistants.', 'recommendation systems.', 'n8n automations.', 'data pipelines.', 'fast websites.'],
+    fr: ['des assistants RAG.', 'des systèmes de recommandation.', 'des automatisations n8n.', 'des pipelines de données.', 'des sites web rapides.'],
+  };
+
+  const FR = {
+    skip: 'Aller au contenu',
+    loading: 'Chargement',
+    brandLabel: 'Nonagni David, retour en haut',
+    menuOpen: 'Ouvrir le menu',
+    menuClose: 'Fermer le menu',
+    navLabel: 'Principale',
+    navWork: 'Projets',
+    navExpertise: 'Expertise',
+    navAbout: 'À propos',
+    navContact: 'Contact',
+    navCta: 'Me contacter',
+
+    heroRole: 'Ingénieur IA/ML',
+    heroTitle: 'Concevoir des systèmes. Automatiser le travail.',
+    heroLeadPrefix: 'Je conçois ',
+    heroPrimary: 'Me contacter',
+    heroSecondary: 'Voir mes projets',
+
+    introLabel: 'Présentation',
+    statement: "Je conçois des systèmes d'IA et des automatisations qui retirent le travail répétitif des mains des équipes : des assistants qui répondent à partir de vos propres documents, des modèles testés face à des références honnêtes, des workflows qui transforment une demande en document fini, et les sites web qui mettent le tout entre les mains des gens.",
+
+    expertiseEyebrow: 'Expertise',
+    expertiseTitle: 'Mes domaines.',
+    exp1Title: 'Applications LLM et recherche augmentée (RAG)',
+    exp1Text: "Des assistants qui répondent à partir d'un ensemble de documents défini au lieu de deviner. Je découpe et vectorise les sources, je les stocke dans une base vectorielle et je branche un modèle qui répond à partir de ce qu'il a retrouvé, derrière un chat web ou un bot Telegram.",
+    exp1Link: 'Voir LangApp',
+    exp2Title: 'Machine learning et recommandation',
+    exp2Text: "Des modèles qui classent, catégorisent et prédisent, évalués sur des données mises de côté avant qu'on s'y fie. Je soigne les parties ingrates : des découpages propres, des références difficiles à battre, et le dire quand un modèle ne les bat pas.",
+    exp2Link: "Voir l'étude de recommandation",
+    exp3Title: 'Automatisation de workflows',
+    exp3Text: "Des pipelines qui mènent une tâche récurrente de l'entrée au résultat final, pour que personne n'ait à recopier des données d'un onglet à l'autre. Un webhook ou un dossier en entrée, des agents IA au milieu, un document, un fichier ou un message en sortie.",
+    exp3Link: 'Voir le générateur de documents',
+    exp4Title: 'Données et web',
+    exp4Text: "Nettoyage, analyse et tableaux de bord d'un côté ; des sites rapides et responsive de l'autre. L'essentiel de mon travail web est écrit à la main en HTML, SCSS et JavaScript, pensé pour charger vite et bien se lire sur téléphone.",
+    exp4Link: 'Voir les sites web',
+
+    workEyebrow: 'Projets',
+    workTitle: 'Projets choisis.',
+    workLead: "De vrais projets, avec ce qui a marché et ce qui n'a pas marché. Les concepts et propositions qui n'ont jamais été commandés sont indiqués comme tels.",
+    groupAi: 'IA, données et automatisation',
+    groupWeb: 'Sites web',
+    readCase: "Lire l'étude de cas",
+    tagResearch: 'Recherche',
+    tagPrototype: 'Prototype',
+    tagOpenSource: 'Open source',
+    tagAutomation: 'Automatisation',
+
+    recsysAlt: "Page du tableau de bord de l'étude montrant l'audit des résultats du modèle hybride",
+    recsysMetric: "des lectures portent sur des articles de moins d'un jour",
+    recsysTitle: 'Recommandation hybride pour une plateforme de contenu en entreprise',
+    recsysSub: "Cinq approches comparées sur 72 312 interactions réelles. La plus simple l'a emporté, et l'audit explique pourquoi.",
+    flowCorpus: 'Q&R duala et bassa',
+    flowChat: 'Chat web · Telegram',
+    langappMetric: 'lignes de questions-réponses construites à la main',
+    langappTitle: "LangApp, un assistant d'apprentissage du duala et du bassa",
+    langappSub: 'Un chatbot à recherche augmentée qui répond aux questions sur deux langues camerounaises à partir d’un petit corpus soigné.',
+    flowInvoices: 'Photos de factures',
+    flowFields: 'Date · fournisseur · montant',
+    flowFiled: 'Renommées et classées',
+    flowCsv: 'Rapport CSV',
+    invoiceMetric: 'champs lus sur chaque image : date, fournisseur, montant',
+    invoiceTitle: 'Classeur de factures',
+    invoiceSub: 'Déposez des photos de factures dans un dossier. Gemini lit chacune, l’outil la renomme et la classe, puis rédige un rapport de dépenses.',
+    flowExtract: 'Agent 1 · extraction',
+    flowWrite: 'Agent 2 · rédaction',
+    flowTemplate: 'Modèle Word',
+    flowDoc: 'Document final',
+    cdcMetric: "nœuds n8n, d'un webhook à un document fini",
+    cdcTitle: 'Générateur de cahiers des charges',
+    cdcSub: 'Envoyez une description technique à un webhook et recevez un cahier des charges complet, rédigé en français soutenu, dans le modèle du client.',
+
+    statusLive: 'En ligne',
+    statusConcept: 'Concept',
+    statusProposal: 'Proposition',
+    codeOnGithub: 'Code sur GitHub',
+    flashartAlt: "Page d'accueil de Flashart : Flashart Digital Studio",
+    flashartText: 'Site pour une agence créative à Douala : 50 pages, dont 14 pages de projets, écrites en HTML et SCSS avec Bootstrap, des carrousels Swiper et un formulaire de contact en PHP.',
+    exploraAlt: "Page d'accueil d'Explora SARL : des fondations sûres pour des projets durables",
+    exploraText: "Site pour un bureau d'études géotechniques : accueil, services, à propos et contact, construit en site statique qui charge vite.",
+    messagerAlt: 'Page concept du Messager : un message culinaire pour vos sens',
+    messagerText: "Proposition de refonte pour un restaurant de Douala : une page avec l'histoire, le menu, une galerie, les salons privés et les réservations, réalisée avec Tailwind et GSAP.",
+    okukoAlt: 'Page concept Okuko : 100 % camer',
+    okukoText: "Site concept pour une marque de fast-food camerounaise : une seule page affirmée avec l'histoire, le menu et les réservations, réalisée avec Tailwind et GSAP.",
+    nskAlt: 'Page de la proposition NSK Service : construire avec rigueur, livrer avec excellence',
+    nskText: 'Proposition de site pour une entreprise de construction et de rénovation, en français et en anglais, avec services, projets et demande de devis. Présentée, non commandée.',
+
+    chqEyebrow: 'Communauté',
+    chqRole: 'Co-fondateur et CTO',
+    chqLead: 'CodingHQ est une communauté tech et un studio web à Douala. Nous aidons les développeurs à se préparer au monde professionnel grâce à des bootcamps, des meetups, du mentorat et une conférence annuelle.',
+    chqText: "Je l'ai co-fondée et je dirige la partie technique, des projets clients du studio au mentorat des développeurs de la communauté.",
+    ccText: "CodeConnect est notre conférence d'ingénierie logicielle, et je fais partie de l'équipe qui l'organise. La quatrième édition s'est tenue les 28 et 29 novembre 2026 au Krystal Palace à Douala, sur le thème Engineering Done Right : une journée de conférences, puis une journée Builders Connect.",
+    stat1: 'Éditions de CodeConnect',
+    stat2: 'Participants en 2025, contre 70 à la première édition',
+    stat3: "Inscriptions pour l'édition 2026",
+    photosLabel: 'Photos de CodeConnect 2025',
+    ccRoomAlt: "Une salle pleine qui écoute une intervention à CodeConnect 2025",
+    ccTeamAlt: "Deux organisateurs en t-shirt CodeConnect devant la toile de l'événement",
+    ccBuildersAlt: "Des participants qui travaillent ensemble sur un ordinateur à l'accueil",
+    ccTalkAlt: 'Une participante pose une question pendant les échanges avec la salle',
+
+    aboutEyebrow: 'À propos',
+    aboutTitle: 'À propos.',
+    portraitAlt: 'Portrait de Nonagni David',
+    about1: "Je suis David Nonagni, ingénieur IA/ML basé à Douala, au Cameroun. Je conçois des assistants à recherche augmentée, des modèles de recommandation et de classification, des automatisations, et les interfaces web qui les entourent.",
+    about2: "J'aime les problèmes où les données doivent être nettoyées avant qu'on puisse leur faire confiance, et où la réponse honnête est parfois que la référence la plus simple l'emporte. Je préfère livrer un petit système qui fonctionne et qui est documenté plutôt qu'une démo qui ne marche qu'une fois.",
+    about3: "En dehors des projets clients, je co-dirige CodingHQ. Je lis aussi beaucoup de vulgarisation scientifique, je joue au basket et j'écoute énormément de musique.",
+    factBase: 'Basé à',
+    factLang: 'Langues',
+    factLangValue: 'Français (langue maternelle), anglais (courant)',
+    factFocus: 'Spécialités',
+    factFocusValue: 'RAG, recommandation, automatisation, données',
+    factOpen: 'Ouvert à',
+    factOpenValue: "Projets d'IA, d'automatisation et de données",
+
+    processEyebrow: 'Méthode',
+    processTitle: 'Ma méthode.',
+    step1: 'Comprendre',
+    step1Text: "On part de la façon dont le travail se fait aujourd'hui : qui le fait, avec quels outils, où vivent les données et à quoi ressemble un bon résultat. Je le consigne dans un court cahier des charges pour qu'on s'accorde sur le problème avant de construire quoi que ce soit.",
+    step2: 'Préparer',
+    step2Text: "Je choisis l'approche la plus simple capable de répondre au besoin, je précise ce qu'elle ne fera pas et je fixe une référence à battre. Pour un projet d'IA, cela veut dire décider dès le départ comment les résultats seront mesurés.",
+    step3: 'Construire',
+    step3Text: 'Je construis par petites étapes et je partage tôt des versions qui fonctionnent, sur de vrais exemples plutôt que sur des slides, pour que les problèmes apparaissent tant qu’ils coûtent peu à corriger.',
+    step4: 'Transmettre',
+    step4Text: "Des tests sur des cas réels, une documentation courte et une prise en main avec les personnes qui vont l'utiliser. Vous gardez le code, les comptes et le savoir-faire.",
+
+    stackEyebrow: 'Outils',
+    stackLead: 'Les outils derrière les projets de cette page, regroupés par usage.',
+    stackAi: 'IA et machine learning',
+    stackData: 'Données',
+    stackAuto: 'Automatisation et back-end',
+    stackWeb: 'Web',
+    stackTools: 'Outils du quotidien',
+    telegramBots: 'Bots Telegram',
+
+    faqTitle: 'Questions.',
+    faqLead: 'Une autre question ?',
+    faqAsk: 'Posez-la-moi directement.',
+    q1: 'Sur quels types de projets travaillez-vous ?',
+    a1: "Des assistants IA qui répondent à partir de vos propres documents, des modèles de recommandation et de classification, des automatisations qui suppriment les étapes répétitives, de l'analyse de données et des tableaux de bord, et des sites web. Si des données doivent devenir une décision ou un document fini, c'est sans doute un bon point de départ.",
+    q2: 'Travaillez-vous à distance ?',
+    a2: 'Oui. Je suis basé à Douala, au Cameroun (UTC+1), et je travaille sur place comme à distance.',
+    q3: 'Dans quelles langues travaillez-vous ?',
+    a3: 'Français et anglais, à l’oral comme dans les livrables : interfaces, documentation et rapports.',
+    q4: 'Comment démarre un projet ?',
+    a4: "Par un message qui décrit la tâche et les données concernées. Je réponds par des questions, puis par un court cahier des charges écrit : périmètre, approche, mesure des résultats et calendrier. Rien n'est construit avant qu'on se soit mis d'accord dessus.",
+    q5: 'Puis-je voir le code ?',
+    a5: "Les dépôts publics sont liés sur chaque projet. Les autres sont privés parce qu'ils appartiennent à un client ou contiennent des données qui ne peuvent pas être partagées ; je peux vous les présenter lors d'un appel.",
+
+    contactTitle: 'Parlons-en.',
+    contactLead: 'Dites-moi sur quoi vous travaillez, ce qui vous ralentit et où se trouvent les données.',
+    footerNav: 'Sur cette page',
+    footerElsewhere: 'Ailleurs',
+    backToTop: 'Retour en haut ↑',
+
+    close: 'Fermer',
+    pipeline: 'Pipeline',
+    metaRole: 'Rôle',
+    metaData: 'Données',
+    metaStatus: 'Statut',
+    hContext: 'Contexte',
+    hBuilt: 'Ce que j’ai construit',
+    hOutcome: 'Résultat',
+    privateRepo: 'Le code est dans un dépôt privé. Je peux vous le présenter lors d’un appel.',
+    soloRole: 'Tout, en solo',
+
+    recsysRole: 'Données, modèles, évaluation, tableau de bord',
+    recsysData: 'CI&T DeskDrop : 3 122 articles, 72 312 interactions, 1 895 utilisateurs',
+    recsysContext: "Une plateforme de contenu interne doit suggérer des articles aux employés. Pour étudier le problème sur des comportements réels, j'ai utilisé DeskDrop, un jeu de données public qui couvre un an de partage et de lecture d'articles dans une entreprise.",
+    recsysB1: 'Un audit et un nettoyage des données : événements en double ou contradictoires, contenus supprimés, et un découpage temporel entraînement, validation et test.',
+    recsysB2: "Cinq systèmes de recommandation sur les mêmes candidats : une référence chronologique, du filtrage collaboratif (ALS), du filtrage par contenu avec des embeddings SBERT et FAISS, et deux hybrides à pondération fixe et apprise.",
+    recsysB3: 'Des expériences suivies dans MLflow, la logique dans un package Python couvert par 52 tests, un service FastAPI et un tableau de bord Streamlit qui rejoue chaque résultat.',
+    recsysCorpusAlt: "Graphiques du tableau de bord : les lectures se concentrent sur les articles très récents, et le catalogue se renouvelle plus vite que les utilisateurs",
+    recsysCaption: 'La page corpus du tableau de bord : la plupart des lectures ont lieu dans la journée qui suit la publication.',
+    recsysOutcome1: "La première comparaison donnait les hybrides gagnants. L'audit a montré que les modèles ne classaient pas les mêmes candidats, et que le gain venait d'un artefact de normalisation. Une fois le protocole corrigé et les hypothèses pré-enregistrées, la récence est arrivée en tête.",
+    recsysOutcome2: "Les données l'expliquent : 61,9 % des interactions portent sur un article de moins de 24 heures, et 89,5 % des cibles du test sont des articles jamais vus à l'entraînement, si bien que les signaux collaboratifs n'ont jamais le temps de se former. Un gain mesuré en validation ne s'est pas non plus répliqué sur le jeu de test mis de côté, et c'est exactement pour cela qu'il l'avait été.",
+
+    langappRole: 'Collecte des données, pipeline, bots',
+    langappStatus: 'Prototype fonctionnel, en pause',
+    langappContext: "Le duala et le bassa ont très peu de ressources numériques, et les chatbots généralistes répondent mal aux questions à leur sujet. Je voulais voir jusqu'où la recherche augmentée pouvait aller avec un petit corpus constitué à la main.",
+    langappF1: 'Des paires de questions-réponses en duala et en bassa, plus un lexique anglais–bassa',
+    langappF2: 'Découpées en blocs de 1 000 caractères avec 200 caractères de chevauchement',
+    langappF3: 'Vectorisées avec mistral-embed et stockées dans Chroma',
+    langappF4: 'Les 10 blocs les plus proches vont à un modèle Mistral, qui répond à partir d’eux',
+    langappF5: 'Servi dans un chat web Flask et un bot Telegram',
+    langappBuilt: "Le corpus compte environ 3 100 lignes, générées et nettoyées avec de petits scripts Python. Le pipeline vit dans Langflow, et les deux interfaces appellent le même flux : le bot et le chat web se comportent donc toujours de la même façon.",
+    langappOutcome: "Un prototype fonctionnel qui répond à partir de son corpus dans les deux interfaces. Il est en pause pour l'instant ; la prochaine étape est un jeu de données plus large construit à partir de dictionnaires.",
+
+    invoiceContext: "La comptabilité commence par une pile de factures et de reçus sans ordre particulier, photographiés ou scannés, avec des noms de fichiers qui ne disent rien.",
+    invoiceF1: 'Les images de factures arrivent dans un dossier d’entrée',
+    invoiceF2: 'Gemini lit chaque image avec un prompt structuré',
+    invoiceF3: 'La date, le fournisseur et le montant sont extraits',
+    invoiceF4: 'Le fichier est renommé date_fournisseur_montant et déplacé dans le dossier traité',
+    invoiceF5: 'Un rapport de dépenses CSV est produit pour tout le lot',
+    invoiceBuilt: "Le même module central alimente une application Streamlit, pour traiter un lot et télécharger le rapport, et un script en ligne de commande pour le même travail.",
+    invoiceOutcome: 'Un petit outil complet qui transforme un dossier d’images en archive triée et en tableur. Le code est public.',
+
+    cdcContext: "Rédiger un cahier des charges à partir d'une proposition technique, c'est remettre les mêmes informations en forme dans un modèle fixe, section par section.",
+    cdcF1: 'Un webhook reçoit la description technique',
+    cdcF2: 'L’agent 1 (Gemini) extrait chaque détail dans un schéma JSON fixe',
+    cdcF3: 'L’agent 2 (Gemini) rédige chaque section en français soutenu',
+    cdcF4: 'Un nœud de code remplit le modèle Word avec docxtemplater',
+    cdcF5: "L'appelant reçoit le document, ou une erreur explicite",
+    cdcBuilt: "Séparer l'extraction de la rédaction garde chaque prompt court et vérifiable : la sortie du premier agent est validée contre le schéma avant qu'une seule phrase soit rédigée. Le workflow tourne sur un n8n auto-hébergé dans Docker.",
+    cdcOutcome: "Un premier jet complet revient en une seule requête, déjà dans le modèle et prêt pour une relecture humaine.",
+  };
+
+  /* The English copy is read from the page once, so switching back restores it exactly. */
+  const EN = {};
+  const textNodes = [...document.querySelectorAll('[data-i18n]')];
+  const attrNodes = [...document.querySelectorAll('[data-i18n-attr]')];
+  textNodes.forEach(el => { EN[el.dataset.i18n] ??= el.textContent; });
+  const attrPairs = el => el.dataset.i18nAttr.split(';').map(p => p.split(':'));
+  attrNodes.forEach(el => attrPairs(el).forEach(([attr, key]) => { EN[key] ??= el.getAttribute(attr); }));
+  EN.menuClose = 'Close menu';
+
+  let lang = 'en';
+  const t = key => (lang === 'fr' ? FR[key] : EN[key]) ?? EN[key];
+
+  /* ── Typewriter ─────────────────────────────────────────── */
+  const tw = document.querySelector('[data-typewriter]');
+  let twTimer, twIndex = 0, twChar = 0, twDeleting = false;
+  function typewriter() {
+    const list = PHRASES[lang];
+    const phrase = list[twIndex % list.length];
+    twChar += twDeleting ? -1 : 1;
+    tw.textContent = phrase.slice(0, twChar);
+    let delay = twDeleting ? 42 : 72;
+    if (!twDeleting && twChar === phrase.length) { delay = 1800; twDeleting = true; }
+    else if (twDeleting && twChar === 0) { twDeleting = false; twIndex++; delay = 420; }
+    twTimer = setTimeout(typewriter, delay);
+  }
+  function restartTypewriter() {
+    if (!tw) return;
+    clearTimeout(twTimer);
+    twIndex = 0; twChar = 0; twDeleting = false;
+    if (reduceMotion) { tw.textContent = PHRASES[lang][0]; return; }
+    tw.textContent = '';
+    typewriter();
+  }
+
+  /* ── Language ───────────────────────────────────────────── */
+  function setLang(next) {
+    lang = next;
+    root.lang = lang;
+    textNodes.forEach(el => { el.textContent = t(el.dataset.i18n); });
+    attrNodes.forEach(el => attrPairs(el).forEach(([attr, key]) => el.setAttribute(attr, t(key))));
+    document.querySelectorAll('[data-lang-toggle]').forEach(btn => {
+      btn.textContent = lang === 'en' ? 'FR' : 'EN';
+      btn.lang = lang === 'en' ? 'fr' : 'en';
+      btn.setAttribute('aria-label', lang === 'en' ? 'Passer en français' : 'Switch to English');
+    });
+    syncMenuLabel();
+    restartTypewriter();
+    try { localStorage.setItem('preferredLang', lang); } catch (e) {}
+    try {
+      const url = new URL(location.href);
+      if (url.searchParams.get('lang') !== lang) { url.searchParams.set('lang', lang); history.replaceState(null, '', url); }
+    } catch (e) {}
+  }
+  function initialLang() {
+    try {
+      const param = new URLSearchParams(location.search).get('lang');
+      if (param === 'fr' || param === 'en') return param;
+      const saved = localStorage.getItem('preferredLang');
+      if (saved === 'fr' || saved === 'en') return saved;
+      return (navigator.language || '').startsWith('en') ? 'en' : 'fr';
+    } catch (e) { return 'fr'; }
+  }
+  document.querySelectorAll('[data-lang-toggle]').forEach(btn =>
+    btn.addEventListener('click', () => setLang(lang === 'en' ? 'fr' : 'en')));
+
+  /* ── Preloader: once per session ────────────────────────── */
+  function initPreloader() {
+    const preloader = document.getElementById('preloader');
+    if (!preloader) return;
+    if (root.classList.contains('no-loader')) { preloader.remove(); return; }
+    const cube = document.getElementById('cube'), lid = document.getElementById('lid'), base = document.getElementById('base');
+    const LID = [
+      [[-3,3,3],[-3,-3,3],[3,-3,3],[3,3,3],[-3,3,3],[-3,3,1],[-3,-3,1],[3,-3,1],[3,-3,3]],
+      [[3,1,3],[-3,1,3],[-3,1,1]], [[3,-1,3],[-3,-1,3],[-3,-1,1]], [[-3,-3,3],[-3,-3,1]],
+      [[-1,-3,1],[-1,-3,3],[-1,3,3]], [[1,-3,1],[1,-3,3],[1,3,3]],
+    ];
+    const BASE = [
+      [[-3,3,1],[3,3,1],[3,-3,1],[-3,-3,1],[-3,3,1],[-3,3,-3],[-3,-3,-3],[3,-3,-3],[3,-3,1]],
+      [[1,-3,-3],[1,-3,1],[1,1,1],[-3,1,1],[-3,1,-3]], [[-1,-3,-3],[-1,-3,1],[-1,-1,1],[-3,-1,1],[-3,-1,-3]],
+      [[-3,-3,-3],[-3,-3,1]], [[-3,3,-1],[-3,-3,-1],[3,-3,-1]],
+    ];
+    const u = 4;
+    const project = (groups, a) => groups.map(g => g.map(([x, y, z]) => [
+      (x * Math.cos(a) - y * Math.sin(a)) * u + 30,
+      (x * -Math.sin(a) - y * Math.cos(a) - z * Math.SQRT2) * u / Math.sqrt(3) + 30,
+    ]));
+    const toPath = c => 'M' + JSON.stringify(c).replace(/]],\[\[/g, 'M').replace(/],\[/g, 'L').slice(3, -3);
+    const easing = x => (2 - Math.cos(Math.PI * x)) % 2 * Math.PI / 4;
+    let time = 0, running = true;
+    (function tick() {
+      if (!running) return;
+      time = (time + 1 / 30) % 3;
+      cube.style.transform = `rotate(${Math.floor(time) * 120}deg)`;
+      lid.setAttribute('d', toPath(project(LID, easing(time))));
+      requestAnimationFrame(tick);
+    })();
+    base.setAttribute('d', toPath(project(BASE, Math.PI / 4)));
+    setTimeout(() => {
+      running = false;
+      try { sessionStorage.setItem('ndLoaded', '1'); } catch (e) {}
+      preloader.style.transition = 'opacity 360ms ease';
+      preloader.style.opacity = '0';
+      preloader.style.pointerEvents = 'none';
+      setTimeout(() => preloader.remove(), 380);
+    }, 150);
+  }
+
+  /* ── Hero pointer spotlight ─────────────────────────────── */
+  function initSpotlight() {
+    const hero = document.querySelector('.hero');
+    if (!hero) return;
+    let frame = 0, x = 0, y = 0;
+    hero.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      x = e.clientX; y = e.clientY;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--mouse-x', `${x - r.left}px`);
+        hero.style.setProperty('--mouse-y', `${y - r.top}px`);
+      });
+    }, { passive: true });
+    hero.addEventListener('pointerleave', () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      hero.style.setProperty('--mouse-x', '-999px');
+      hero.style.setProperty('--mouse-y', '-999px');
+    });
+  }
+
+  /* ── Header state, mobile menu, active link ─────────────── */
+  const header = document.querySelector('.site-header');
+  const toggle = document.querySelector('.menu-toggle');
+  const main = document.getElementById('main');
+  const navLinks = [...document.querySelectorAll('.site-nav a')];
+
+  function syncMenuLabel() {
+    if (toggle) toggle.setAttribute('aria-label', t(header.classList.contains('is-open') ? 'menuClose' : 'menuOpen'));
+  }
+  function setMenu(open, { focus = true } = {}) {
+    header.classList.toggle('is-open', open);
+    root.classList.toggle('menu-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    main.inert = open;
+    document.querySelectorAll('dialog').forEach(d => { d.inert = open; });
+    syncMenuLabel();
+    if (open && focus) navLinks[0]?.focus();
+    if (!open && focus) toggle.focus();
+  }
+
+  function initHeader() {
+    const hero = document.querySelector('.hero');
+    /* at-top: the page has not moved; on-hero: the header still overlaps the hero */
+    const sentinel = document.createElement('div');
+    sentinel.setAttribute('aria-hidden', 'true');
+    sentinel.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:12px;pointer-events:none';
+    document.body.prepend(sentinel);
+    new IntersectionObserver(([e]) => header.classList.toggle('at-top', e.isIntersecting)).observe(sentinel);
+    if (hero) {
+      new IntersectionObserver(([e]) => header.classList.toggle('on-hero', e.isIntersecting),
+        { rootMargin: '-80px 0px 0px 0px' }).observe(hero);
+    }
+
+    if (toggle) {
+      toggle.addEventListener('click', () => setMenu(!header.classList.contains('is-open')));
+      header.querySelector('.site-menu').addEventListener('click', e => {
+        if (e.target.closest('a')) setMenu(false, { focus: false });
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && header.classList.contains('is-open')) setMenu(false);
+      });
+      matchMedia('(min-width: 1081px)').addEventListener('change', e => {
+        if (e.matches && header.classList.contains('is-open')) setMenu(false, { focus: false });
+      });
+    }
+
+    /* The link of the section crossing the middle band of the viewport is active */
+    const byId = new Map(navLinks.map(a => [a.getAttribute('href').slice(1), a]));
+    const sections = [...byId.keys()].map(id => document.getElementById(id)).filter(Boolean);
+    const spy = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        navLinks.forEach(a => {
+          const on = a === byId.get(e.target.id);
+          a.classList.toggle('active', on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(s => spy.observe(s));
+  }
+
+  /* ── Case-study dialogs ─────────────────────────────────── */
+  function initDialogs() {
+    document.querySelectorAll('[data-dialog]').forEach(btn => {
+      const dialog = document.getElementById(btn.dataset.dialog);
+      if (!dialog || typeof dialog.showModal !== 'function') return;
+      btn.addEventListener('click', () => { dialog.showModal(); dialog.scrollTop = 0; });
+    });
+    document.querySelectorAll('dialog').forEach(dialog => {
+      dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+      /* A click on the backdrop lands on the dialog element itself */
+      dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+    });
+    /* Links pointing at a case (#work-recsys) open it too */
+    document.querySelectorAll('a[href^="#work-"]').forEach(a => a.addEventListener('click', () => {
+      const card = document.querySelector(a.getAttribute('href'));
+      const opener = card?.querySelector('[data-dialog]');
+      if (opener) setTimeout(() => opener.focus({ preventScroll: true }), 600);
+    }));
+  }
+
+  /* ── Reveals and counters ───────────────────────────────── */
+  function initReveals() {
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    root.classList.add('reveal-ready');
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('is-in');
+      io.unobserve(e.target);
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  }
+
+  function initCounters() {
+    if (reduceMotion) return;
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target, end = Number(el.dataset.count), start = performance.now(), dur = 1400;
+      el.textContent = '0';
+      (function step(now) {
+        const p = Math.min(1, (now - start) / dur);
+        el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      })(start);
+    }), { threshold: 0.6 });
+    /* Only count numbers that start below the fold; anything already visible stays put.
+       The final value stays in the HTML until the count starts, so it is never stuck at 0. */
+    document.querySelectorAll('[data-count]').forEach(el => {
+      if (el.getBoundingClientRect().top > innerHeight) io.observe(el);
+    });
+  }
+
+  /* ── Boot ───────────────────────────────────────────────── */
+  initPreloader();
+  initSpotlight();
+  initHeader();
+  initDialogs();
+  initReveals();
+  initCounters();
+  setLang(initialLang());
+})();
