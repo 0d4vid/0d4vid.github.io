@@ -1,6 +1,8 @@
 /* Nonagni David portfolio · main.js
    English lives in the HTML; the French copy is the FR dictionary below.
-   Motion uses IntersectionObserver and CSS only: there is no scroll listener on purpose. */
+   This file never listens to scroll events. Its own motion uses IntersectionObserver and CSS;
+   the scroll scenes come from AOS and GSAP ScrollTrigger, served from assets/vendor and loaded
+   after the page, only when the visitor has not asked for reduced motion. */
 (() => {
   'use strict';
 
@@ -33,7 +35,7 @@
     heroSecondary: 'Voir mes projets',
 
     introLabel: 'Présentation',
-    statement: "Je conçois des systèmes d'IA et des automatisations qui retirent le travail répétitif des mains des équipes : des assistants qui répondent à partir de vos propres documents, des modèles testés face à des références honnêtes, des workflows qui mènent une tâche de l'entrée au résultat final, et les sites web qui mettent le tout entre les mains des gens.",
+    statement: "Je conçois des systèmes d'IA et des automatisations qui retirent le travail répétitif des mains des équipes : des assistants qui répondent à partir de vos propres documents, des modèles mesurés face à des références solides, des workflows qui mènent une tâche de l'entrée au résultat final, et les sites web qui mettent le tout entre les mains des gens.",
 
     expertiseEyebrow: 'Expertise',
     expertiseTitle: 'Mes domaines.',
@@ -105,7 +107,7 @@
     portraitAlt: 'Portrait de Nonagni David',
     about1: "Je suis David Nonagni, ingénieur IA/ML basé à Douala, au Cameroun. Je conçois des assistants à recherche augmentée, des modèles de recommandation et de classification, des automatisations, et les interfaces web qui les entourent.",
     about2: "J'aime les problèmes où les données doivent être nettoyées avant qu'on puisse leur faire confiance, et où la réponse honnête est parfois que la référence la plus simple l'emporte. Je préfère livrer un petit système qui fonctionne et qui est documenté plutôt qu'une démo qui ne marche qu'une fois.",
-    about3: "En dehors des projets clients, je co-dirige CodingHQ. Je lis aussi beaucoup de vulgarisation scientifique, je joue au basket et j'écoute énormément de musique.",
+    about3: "En dehors des projets clients, je co-dirige CodingHQ. Je lis aussi de la vulgarisation scientifique, je joue au basket et j'écoute énormément de musique.",
     factBase: 'Basé à',
     factLang: 'Langues',
     factLangValue: 'Français (langue maternelle), anglais (courant)',
@@ -180,7 +182,7 @@
     langappRole: 'En solo : données, pipeline, bots',
     langappStatus: 'Prototype fonctionnel, en pause',
     langappContext: "Le duala et le bassa ont très peu de ressources numériques, et les chatbots généralistes répondent mal aux questions à leur sujet. Je voulais voir jusqu'où la recherche augmentée pouvait aller avec un petit corpus constitué à la main.",
-    langappF1: 'Des paires de questions-réponses en duala et en bassa, plus un lexique anglais–bassa',
+    langappF1: 'Des paires de questions-réponses en duala et en bassa, plus un lexique anglais-bassa',
     langappF2: 'Découpées en blocs de 1 000 caractères avec 200 caractères de chevauchement',
     langappF3: 'Vectorisées avec mistral-embed et stockées dans Chroma',
     langappF4: 'Les 10 blocs les plus proches vont à un modèle Mistral, qui répond à partir d’eux',
@@ -250,6 +252,9 @@
     });
     syncMenuLabel();
     restartTypewriter();
+    /* French runs longer than English: scroll scenes re-measure their trigger points */
+    window.ScrollTrigger?.refresh();
+    window.AOS?.refresh();
     try { localStorage.setItem('preferredLang', lang); } catch (e) {}
     try {
       const url = new URL(location.href);
@@ -339,6 +344,7 @@
   const toggle = document.querySelector('.menu-toggle');
   const main = document.getElementById('main');
   const navLinks = [...document.querySelectorAll('.site-nav a')];
+  let topSentinel = null;
 
   function syncMenuLabel() {
     if (toggle) toggle.setAttribute('aria-label', t(header.classList.contains('is-open') ? 'menuClose' : 'menuOpen'));
@@ -361,6 +367,7 @@
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'position:absolute;top:0;left:0;width:1px;height:12px;pointer-events:none';
     document.body.prepend(sentinel);
+    topSentinel = sentinel;
     new IntersectionObserver(([e]) => header.classList.toggle('at-top', e.isIntersecting)).observe(sentinel);
     if (hero) {
       new IntersectionObserver(([e]) => header.classList.toggle('on-hero', e.isIntersecting),
@@ -416,18 +423,7 @@
     }));
   }
 
-  /* ── Reveals and counters ───────────────────────────────── */
-  function initReveals() {
-    if (reduceMotion || !('IntersectionObserver' in window)) return;
-    root.classList.add('reveal-ready');
-    const io = new IntersectionObserver(entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-in');
-      io.unobserve(e.target);
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-  }
-
+  /* ── Counters ───────────────────────────────────────────── */
   function initCounters() {
     if (reduceMotion) return;
     const seen = new WeakSet();
@@ -450,6 +446,123 @@
     document.querySelectorAll('[data-count]').forEach(el => io.observe(el));
   }
 
+  /* ── Scroll motion: AOS and GSAP ─────────────────────────── */
+  /* Elements marked data-aos in the HTML fade in through AOS. GSAP ScrollTrigger runs the scenes
+     AOS cannot: masked titles, screenshot wipes, the process progress bar, the contact band.
+     Both libraries are self-hosted and fetched once the page has loaded, so they never delay the
+     first paint. With reduced motion nothing is fetched, and the page is complete without them. */
+  const VENDOR = 'assets/vendor/';
+  const fetchAsset = (tag, attrs) => new Promise((resolve, reject) => {
+    const el = Object.assign(document.createElement(tag), attrs, { onload: resolve, onerror: reject });
+    document.head.append(el);
+  });
+
+  function initMotion() {
+    if (reduceMotion || !topSentinel) return;
+    let started = false;
+    const start = async () => {
+      try {
+        await fetchAsset('script', { src: VENDOR + 'aos.min.js' });
+        await fetchAsset('script', { src: VENDOR + 'gsap.min.js' });
+        await fetchAsset('script', { src: VENDOR + 'ScrollTrigger.min.js' });
+      } catch (e) { return; }
+      /* Real section heights first, so trigger points are measured against the final layout */
+      root.classList.add('cv-all');
+      const vh = innerHeight;
+      const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < vh && r.bottom > 0; };
+      /* Whatever is already on screen has been seen: it is not hidden again to be revealed */
+      document.querySelectorAll('[data-aos]').forEach(el => { if (onScreen(el)) el.removeAttribute('data-aos'); });
+      try { await fetchAsset('link', { rel: 'stylesheet', href: VENDOR + 'aos.min.css' }); } catch (e) { return; }
+      root.classList.add('motion-on');
+      window.AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 40 });
+      initScenes(onScreen);
+    };
+    /* Everything animated sits below the hero, so the libraries are fetched when the visitor first
+       scrolls (the header sentinel leaves the viewport), or at once on a page opened mid-way. A
+       visitor who only reads the hero never downloads them. */
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting || started) return;
+      started = true;
+      io.disconnect();
+      start();
+    });
+    io.observe(topSentinel);
+  }
+
+  function initScenes(onScreen) {
+    const { gsap, ScrollTrigger } = window;
+    gsap.registerPlugin(ScrollTrigger);
+    const ease = 'power3.out';
+    const fresh = sel => gsap.utils.toArray(sel).filter(el => !onScreen(el));
+    const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
+
+    /* Section titles rise out of a mask, the way the name does in the hero */
+    fresh('.section-head h2, .contact h2').forEach(h => {
+      gsap.fromTo(h, { clipPath: 'inset(0% 0% 100% 0%)', yPercent: 35 }, {
+        clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 1, ease, scrollTrigger: once(h.parentElement, 'top 88%'),
+        onComplete: () => gsap.set(h, { clearProps: 'clipPath,transform' }),
+      });
+    });
+
+    /* Screenshots open from the bottom edge of their mat and settle into place */
+    fresh('.case-media picture, .site-media picture').forEach(pic => {
+      const trigger = once(pic.parentElement);
+      gsap.fromTo(pic, { clipPath: 'inset(100% 0% 0% 0%)' }, {
+        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.out', scrollTrigger: trigger,
+        onComplete: () => gsap.set(pic, { clearProps: 'clipPath' }),
+      });
+      gsap.fromTo(pic.querySelector('img'), { yPercent: 14 }, {
+        yPercent: 0, duration: 1.3, ease, scrollTrigger: { ...trigger },
+        onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); },
+      });
+    });
+
+    /* The orange marker over each group of work draws itself */
+    fresh('.group-title').forEach(el => gsap.fromTo(el, { '--bar': 0 }, { '--bar': 1, duration: 1.1, ease, scrollTrigger: once(el) }));
+
+    /* Process: the bar follows the reader through the four steps and lights each number */
+    const steps = document.querySelector('.steps');
+    if (steps) {
+      const items = [...steps.children];
+      const light = p => items.forEach((li, i) => li.classList.toggle('is-lit', p > i / items.length));
+      gsap.fromTo(steps, { '--progress': 0 }, {
+        '--progress': 1, ease: 'none',
+        scrollTrigger: { trigger: steps, start: 'top 80%', end: 'bottom 55%', scrub: 0.6,
+          onUpdate: self => light(self.progress), onRefresh: self => light(self.progress) },
+      });
+    }
+
+    /* Tools arrive in small batches as each group scrolls in */
+    const chips = fresh('.tool-grid li');
+    gsap.set(chips, { opacity: 0, y: 14 });
+    ScrollTrigger.batch(chips, {
+      start: 'top 92%', once: true,
+      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 0.5, ease, stagger: 0.035, overwrite: true }),
+    });
+
+    /* Photos drift a little inside their frames */
+    gsap.utils.toArray('.photo-strip img, .portrait img').forEach(img => {
+      gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, {
+        yPercent: 5, scale: 1.12, ease: 'none',
+        scrollTrigger: { trigger: img.closest('li, .portrait'), start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    });
+
+    /* The contact band fills up from the bottom as it comes into view */
+    const contact = document.getElementById('contact');
+    if (contact && !onScreen(contact)) {
+      gsap.fromTo(contact, { '--wipe': 0 }, {
+        '--wipe': 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top bottom', end: 'top 40%', scrub: 0.5 },
+      });
+    }
+
+    /* The footer wordmark climbs into place */
+    gsap.fromTo('.footer-wordmark span', { yPercent: 70 }, {
+      yPercent: 0, ease: 'none', stagger: 0.12,
+      scrollTrigger: { trigger: '.site-footer', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+    });
+  }
+
   /* ── In-page links ───────────────────────────────────────── */
   /* Sections skip layout until they come near the viewport (content-visibility in main.css). An
      anchor jump needs real heights, so the first one lays out the whole page before scrolling. */
@@ -465,7 +578,7 @@
   initSpotlight();
   initHeader();
   initDialogs();
-  initReveals();
   initCounters();
   setLang(initialLang());
+  initMotion();
 })();

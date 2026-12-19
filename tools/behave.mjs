@@ -1,5 +1,6 @@
 // Behaviour checks in a real browser: case-study dialogs, language switch, counters, mobile menu,
-// and every in-page link landing on its section (sections use content-visibility, so this matters).
+// every in-page link landing on its section (sections use content-visibility, so this matters),
+// the AOS and GSAP scroll scenes, and the reduced-motion fallback.
 // Usage: node tools/behave.mjs   Prints "BEHAVIOUR PASSED" or exits 1.
 import { serve, launch } from './lib.mjs';
 
@@ -69,6 +70,47 @@ for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
 tab = await open(390, 844, true, 'index.html?lang=fr#contact'); await wait(1000);
 check('a #contact deep link lands on the section', Math.abs(await tab.evaluate(() => document.getElementById('contact').getBoundingClientRect().top)) <= 100);
 await tab.close();
+
+// Scroll motion: AOS and GSAP load after the page and every animated element ends up visible
+for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  tab = await open(w, h, mobile);
+  await wait(2500);
+  check(`${w}px nothing animated is fetched while the visitor stays on the hero`, await tab.evaluate(() =>
+    !window.gsap && !window.AOS && !performance.getEntriesByType('resource').some(e => e.name.includes('/assets/vendor/'))));
+  await tab.evaluate(() => scrollTo(0, 200));
+  const loaded = await tab.waitForFunction(() => document.documentElement.classList.contains('motion-on'), { timeout: 8000 }).then(() => true, () => false);
+  check(`${w}px scroll scenes load (AOS and GSAP ScrollTrigger)`, loaded && await tab.evaluate(() =>
+    !!window.AOS && !!window.gsap && window.ScrollTrigger.getAll().length > 5));
+  await tab.evaluate(async () => {
+    for (let y = 0; y <= document.documentElement.scrollHeight; y += 300) { scrollTo(0, y); await new Promise(r => setTimeout(r, 90)); }
+  });
+  await wait(2000);
+  const hidden = await tab.evaluate(() => [...document.querySelectorAll('[data-aos], .tool-grid li, .section-head h2')]
+    .filter(el => getComputedStyle(el).opacity !== '1' || getComputedStyle(el).clipPath.startsWith('inset(100%'))
+    .map(el => el.textContent.trim().slice(0, 30)));
+  check(`${w}px every animated element is visible after scrolling through${hidden.length ? ' (hidden: ' + hidden.slice(0, 3).join(' | ') + ')' : ''}`, hidden.length === 0);
+  check(`${w}px the contact band is fully filled at the bottom of the page`, await tab.evaluate(() =>
+    getComputedStyle(document.getElementById('contact'), '::before').transform === 'none' ||
+    getComputedStyle(document.getElementById('contact'), '::before').transform === 'matrix(1, 0, 0, 1, 0, 0)'));
+  await tab.close();
+}
+
+// Reduced motion: nothing is fetched from assets/vendor and nothing waits to be revealed
+{
+  const t = await browser.newPage();
+  const vendor = [];
+  t.on('request', r => { if (r.url().includes('/assets/vendor/')) vendor.push(r.url()); });
+  t.on('pageerror', e => errors.push(e.message));
+  await t.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  await t.setViewport({ width: 1440, height: 900 });
+  await t.goto(origin + 'index.html?lang=en', { waitUntil: 'networkidle0' });
+  await wait(2500);
+  check('reduced motion: no animation library is fetched', vendor.length === 0);
+  check('reduced motion: every element is visible and in place without scrolling', await t.evaluate(() =>
+    [...document.querySelectorAll('[data-aos], .tool-grid li')].every(el =>
+      getComputedStyle(el).opacity === '1' && getComputedStyle(el).transform === 'none')));
+  await t.close();
+}
 
 await kill(); close();
 console.log(lines.join('\n'));

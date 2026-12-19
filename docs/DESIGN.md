@@ -4,7 +4,9 @@ The reference for anyone changing the portfolio. The hero is fixed; everything b
 
 ## Identity
 
-- Monochrome. Warm off-white paper, near-black ink, no accent colour on the sheet. The only colour comes from screenshots and photos, which sit in greyscale frames and turn to colour on hover.
+- Paper and ink with one signal colour. The sheet stays off-white and near-black; orange marks what matters (section numbers, key figures, the active link, link underlines, the process bar) and fills one block, the contact band. Teal only marks a live site.
+- Screenshots and photos are shown in full colour. Each screenshot sits on a mat tinted from its project (`data-tone`), so the work section carries the colour and the chrome stays quiet.
+- The small orange square is the signature: the active nav dot, the rule over each group of work, the bar over the process steps.
 - The hero (blurred hands, "NONAGNI / DAVID" with the outlined second line, the spotlight that sharpens the image under the pointer) is shared with the LinkedIn banner and the social preview image. Do not restyle it. `tools/hero.mjs` and `tools/diff.py` prove a change leaves it untouched.
 
 ## Tokens (`assets/css/main.css`, section 1)
@@ -17,11 +19,15 @@ The reference for anyone changing the portfolio. The hero is fixed; everything b
 | `--ink-2` | `#4b4b49` (8.4:1) | Body copy |
 | `--ink-3` | `#686865` (5.4:1) | Labels, metadata, eyebrows. The lightest grey allowed for text |
 | `--rule`, `--rule-strong` | `#d6d6d2`, `#b9b9b4` | Hairlines between rows and sections |
+| `--signal` | `#ff5a1f` (2.9:1 on paper) | Fills and bars only, never text on paper. Ink on it is 5.75:1, so every text on orange is `--ink`, never a grey or a transparency |
+| `--signal-ink` | `#c2410c` (4.8:1) | Orange as text: section numbers, metrics, stats, the typing phrase in the hero |
+| `--teal` | `#0f766e` (5.1:1) | The "Live" status only |
+| `--mat-*` | light OKLCH tints (blue, ember, green, violet, clay, navy, chili, steel) | Screenshot mats, picked per project with `data-tone` |
 | `--gutter` | `clamp(20px, 6vw, 96px)` | Side padding |
 | `--container` | `1440px` | Max content width |
 | `--section-y` | `clamp(88px, 11vw, 168px)` | Vertical padding of a section |
 | `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` | Every transition |
-| `--d-hover`, `--d-reveal` | `240ms`, `700ms` | Hover and scroll-reveal durations |
+| `--d-hover` | `240ms` | Hover transitions |
 
 Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is drawn by CSS `content`, so it is neither read aloud nor held to contrast rules.
 
@@ -38,7 +44,7 @@ Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is
 - A 12-column section head: the eyebrow with its number in columns 1 to 3, the title from column 4.
 - Breakpoints: 1080 (the menu becomes a full-height panel), 860 (grids collapse to one column) and 560 (phone spacing). The hero keeps its own original breakpoints.
 - Case cards lead with the number that matters (a metric, or a count), then the title, a two-line summary and the stack.
-- Screenshots keep their 1600 × 830 proportions; nothing is cropped by the frame.
+- Screenshots keep their 1600 × 830 proportions on a tinted mat, rising from its bottom edge with a soft neutral shadow.
 
 ## Motion
 
@@ -46,15 +52,25 @@ Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is
 |---|---|---|
 | Header hairline after scrolling | IntersectionObserver on a 12px sentinel | Same |
 | Active nav link | IntersectionObserver, `rootMargin: -45% 0px -50% 0px` | Same |
-| Section reveals | IntersectionObserver adds `.is-in`; only runs when `.reveal-ready` is set | Content is visible from the start |
+| Fade-ins (rows, cards, stats, FAQ, contact) | AOS, from `data-aos` attributes in the HTML, 700ms, once | Not loaded: content is visible from the start |
+| Section titles rise out of a mask | GSAP ScrollTrigger, `clip-path` and `yPercent` on the `h2` | Not loaded |
+| Screenshots open from the bottom of their mat | GSAP, `clip-path` on the `picture`, the image settles from 14% | Not loaded |
+| Orange rule over each group of work | GSAP tweens `--bar` from 0 | Rests at full width |
+| Process bar and step numbers | GSAP scrubs `--progress`; each number turns orange as the bar reaches it | Full bar, orange numbers |
+| Stack chips | `ScrollTrigger.batch`, small staggered rise | Not loaded |
+| Photo drift | Scrubbed `yPercent` inside the frame (event strip, portrait) | Not loaded |
+| Contact band fills from the bottom | GSAP scrubs `--wipe` on the band's `::before` | Full band |
+| Footer wordmark climbs | Scrubbed `yPercent` on the two spans | In place |
 | Statement fill (grey to ink) | CSS `animation-timeline: view()` inside `@supports` | Plain ink |
 | Stats count-up | IntersectionObserver; a number already on screen at load stays put | Final value |
 | Mobile menu links | Staggered CSS transition | None |
 | Preloader | Once per browser session (`sessionStorage`) | Same |
 
-There are no scroll listeners and no animation libraries. `tools/check.mjs` fails on a scroll listener.
+AOS 2.3.4 and GSAP 3.15 with ScrollTrigger are self-hosted in `assets/vendor` (copied by `tools/vendor.mjs`, licences in its README). `main.js` fetches them when the visitor first scrolls past the top, or at once on a page opened mid-way, so a visit that stays on the hero downloads none of it and mobile Lighthouse keeps its score. With reduced motion nothing is fetched. Whatever is already on screen when they arrive is not hidden again. The AOS stylesheet hides `[data-aos]` elements, so it is never linked from the page: only `main.js` loads it, and the shorter AOS travel distances in `main.css` only apply under `.motion-on`.
 
-Sections use `content-visibility: auto`, so phones skip laying out what is far below the fold. An anchor jump needs real heights, so the first in-page link click (or a `#hash` on load) adds `.cv-all`, which lays out every section once before the browser scrolls. `tools/behave.mjs` checks that every link lands on its target.
+`main.js` itself has no scroll listener; `tools/check.mjs` fails on one, on a missing vendor file, on a vendor total over 180 KB, on the AOS stylesheet linked from the page and on any `grayscale(` in the CSS. `tools/behave.mjs` checks that nothing is fetched before the first scroll, that every animated element ends visible after scrolling through, and that reduced motion fetches nothing and leaves every element in place.
+
+Sections use `content-visibility: auto`, so phones skip laying out what is far below the fold. Each section's placeholder height (`contain-intrinsic-size`) is measured from the French page and rounded up; a placeholder that is too short lets the next section start inside the previous one's content, which once made Lighthouse read a screenshot mat as the background of a label. An anchor jump needs real heights, so the first in-page link click (or a `#hash` on load) adds `.cv-all`, which lays out every section once before the browser scrolls. `tools/behave.mjs` checks that every link lands on its target.
 
 ## Components
 
@@ -81,4 +97,4 @@ Order of detection: `?lang=` in the URL, then the saved choice, then an English 
 
 ## Images
 
-`tools/images.py` builds every picture from the original files as AVIF and WebP at two widths. Each `<img>` has `alt`, `width`, `height`, a `srcset` and `loading="lazy"` below the fold. Dashboard captures are cropped below their header so no school or company name appears. No stock or borrowed images.
+`tools/images.py` builds every picture from the original files as AVIF and WebP at two widths. Each `<img>` has `alt`, `width`, `height`, a `srcset` and `loading="lazy"` below the fold. Images are shown in colour. The hero artwork keeps its black and white treatment: it is part of the hero, which does not change. Dashboard captures are cropped below their header so no school or company name appears. No stock or borrowed images.

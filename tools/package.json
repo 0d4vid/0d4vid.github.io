@@ -10,7 +10,9 @@
     "lighthouse": "node lighthouse.mjs"
   },
   "devDependencies": {
+    "aos": "^2.3.4",
     "chrome-launcher": "^1.2.0",
+    "gsap": "^3.15.1",
     "lighthouse": "^12.8.2",
     "lightningcss": "^1.30.0",
     "puppeteer-core": "^24.0.0",

@@ -43,14 +43,18 @@ for (const page of targets) {
       const s = { perf: Math.round(c.performance.score * 100), a11y: Math.round(c.accessibility.score * 100),
         bp: Math.round(c['best-practices'].score * 100), seo: Math.round(c.seo.score * 100),
         lcp: a['largest-contentful-paint'].displayValue, cls: a['cumulative-layout-shift'].displayValue, tbt: a['total-blocking-time'].displayValue,
-        fails: Object.values(a).filter(x => x.score !== null && x.score < 0.9 && ['binary', 'metricSavings'].includes(x.scoreDisplayMode)).map(x => x.id) };
-      if (!best || s.perf > best.perf) best = s;
+        fails: Object.values(a).filter(x => x.score !== null && x.score < 0.9 && ['binary', 'metricSavings'].includes(x.scoreDisplayMode)).map(x => x.id),
+        // Accessibility failures name their elements, so a regression can be fixed without opening the report
+        nodes: Object.values(a).filter(x => x.score === 0 && x.scoreDisplayMode === 'binary' && c.accessibility.auditRefs.some(r => r.id === x.id))
+          .flatMap(x => (x.details?.items || []).map(i => `${x.id}: ${i.node?.selector || ''} ${(i.node?.explanation || '').split('\n')[1] || ''}`.trim())) };
+      if (!best || s.perf + s.a11y > best.perf + best.a11y) best = s;
       if (s.perf >= 90 && Math.min(s.a11y, s.bp, s.seo) === 100) break;
     }
     const pass = best.perf >= 90 && Math.min(best.a11y, best.bp, best.seo) === 100;
     ok &&= pass;
     console.log(`${pass ? 'ok  ' : 'FAIL'} ${page.padEnd(20)} ${mode.padEnd(7)} perf ${best.perf} a11y ${best.a11y} bp ${best.bp} seo ${best.seo}`
-      + ` | LCP ${best.lcp} CLS ${best.cls} TBT ${best.tbt}${best.fails.length ? ' | below 0.9: ' + best.fails.join(', ') : ''}`);
+      + ` | LCP ${best.lcp} CLS ${best.cls} TBT ${best.tbt}${best.fails.length ? ' | below 0.9: ' + best.fails.join(', ') : ''}`
+      + best.nodes.map(n => '\n       ' + n).join(''));
   }
 }
 await chrome.kill();

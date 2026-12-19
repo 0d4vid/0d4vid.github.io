@@ -61,8 +61,26 @@ for (const m of html.matchAll(/<use\b[^>]*\bhref="([^"]*)"/g)) {
   else if (!ids.includes(m[1].slice(1))) fail('index.html', `<use href="${m[1]}"> has no matching symbol`);
 }
 
-// Motion runs on IntersectionObserver and CSS, never on scroll events
+// main.js never listens to scroll events (its own motion is IntersectionObserver and CSS)
 if (/addEventListener\(\s*['"]scroll['"]|onscroll\s*=/.test(js)) fail('main.js', 'scroll listener found');
+
+// Images are shown in colour, never desaturated
+if (/grayscale\(/.test(css)) fail('main.css', 'grayscale filter found: images are shown in colour');
+
+// AOS and GSAP are self-hosted in assets/vendor and fetched by main.js after load
+const VENDOR_FILES = ['gsap.min.js', 'ScrollTrigger.min.js', 'aos.min.js', 'aos.min.css'];
+let vendorSize = 0;
+for (const f of VENDOR_FILES) {
+  const path = join(ROOT, 'assets', 'vendor', f);
+  if (!existsSync(path)) { fail('assets/vendor', `${f} missing: run node tools/vendor.mjs`); continue; }
+  vendorSize += statSync(path).size;
+  if (!js.includes(`'${f}'`)) fail('main.js', `does not load assets/vendor/${f}`);
+}
+if (vendorSize > 180 * 1024) fail('budget', `animation libraries = ${Math.round(vendorSize / 1024)} KB > 180 KB`);
+// The AOS stylesheet hides [data-aos] elements until AOS reveals them, so only main.js may load it:
+// linked from the page, it would hide content for visitors without JS or with reduced motion.
+if (/aos(\.min)?\.css/.test(html)) fail('index.html', 'links the AOS stylesheet; main.js must load it');
+if (/class="[^"]*\breveal\b/.test(html)) fail('index.html', 'old .reveal class left over: use data-aos');
 
 // Every translated key exists in the French dictionary
 const frBlock = js.slice(js.indexOf('const FR = {'), js.indexOf('\n  };', js.indexOf('const FR = {')));

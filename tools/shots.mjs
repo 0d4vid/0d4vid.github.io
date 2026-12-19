@@ -1,7 +1,7 @@
 // Full-page screenshots for visual review, and a JS error check. Usage:
 //   node tools/shots.mjs [outDir] [lang]
-// Captures 1440px desktop and 390px mobile with the preloader skipped and every scroll reveal
-// forced visible, plus one shot of each case-study dialog and of the open mobile menu.
+// Captures 1440px desktop and 390px mobile with the preloader skipped and reduced motion on (every
+// element in its final place), plus one shot of each case-study dialog and of the open mobile menu.
 // Exits with code 1 when the page logs a JS error.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -21,8 +21,9 @@ async function open(width, height, mobile) {
   tab.on('requestfailed', r => errors.push(`${width} request failed: ${r.url()}`));
   await tab.setViewport({ width, height, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
   await tab.evaluateOnNewDocument(() => sessionStorage.setItem('ndLoaded', '1'));
+  // Reduced motion: no scroll scenes, so a full-page shot shows every element in its final state
+  await tab.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   await tab.goto(`${origin}index.html?lang=${lang}`, { waitUntil: 'networkidle0' });
-  await tab.addStyleTag({ content: '.reveal{opacity:1!important;transform:none!important;transition:none!important}' });
   return tab;
 }
 
