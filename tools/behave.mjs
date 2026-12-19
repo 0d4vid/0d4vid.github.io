@@ -71,27 +71,47 @@ tab = await open(390, 844, true, 'index.html?lang=fr#contact'); await wait(1000)
 check('a #contact deep link lands on the section', Math.abs(await tab.evaluate(() => document.getElementById('contact').getBoundingClientRect().top)) <= 100);
 await tab.close();
 
-// Scroll motion: AOS and GSAP load after the page and every animated element ends up visible
+// Scroll motion: AOS and GSAP load after the page and every animated element ends up visible.
+// Hidden means transparent, or masked by a clip-path that still covers it (a 100% inset on any side).
+const stillHidden = () => [...document.querySelectorAll(
+  '[data-aos], .tool-grid li, .section-head h2, .contact h2, .case-media picture, .site-media picture, .group-title')]
+  .filter(el => { const cs = getComputedStyle(el); return cs.opacity !== '1' || /\b100%/.test(cs.clipPath) || cs.getPropertyValue('--bar').trim() === '0'; })
+  .map(el => (el.textContent.trim() || el.querySelector('img')?.alt || el.className).slice(0, 30));
 for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
   tab = await open(w, h, mobile);
   await wait(2500);
   check(`${w}px nothing animated is fetched while the visitor stays on the hero`, await tab.evaluate(() =>
     !window.gsap && !window.AOS && !performance.getEntriesByType('resource').some(e => e.name.includes('/assets/vendor/'))));
   await tab.evaluate(() => scrollTo(0, 200));
-  const loaded = await tab.waitForFunction(() => document.documentElement.classList.contains('motion-on'), { timeout: 8000 }).then(() => true, () => false);
+  const loaded = await tab.waitForFunction(() => document.documentElement.classList.contains('scenes-on'), { timeout: 8000 }).then(() => true, () => false);
   check(`${w}px scroll scenes load (AOS and GSAP ScrollTrigger)`, loaded && await tab.evaluate(() =>
     !!window.AOS && !!window.gsap && window.ScrollTrigger.getAll().length > 5));
   await tab.evaluate(async () => {
     for (let y = 0; y <= document.documentElement.scrollHeight; y += 300) { scrollTo(0, y); await new Promise(r => setTimeout(r, 90)); }
   });
   await wait(2000);
-  const hidden = await tab.evaluate(() => [...document.querySelectorAll('[data-aos], .tool-grid li, .section-head h2')]
-    .filter(el => getComputedStyle(el).opacity !== '1' || getComputedStyle(el).clipPath.startsWith('inset(100%'))
-    .map(el => el.textContent.trim().slice(0, 30)));
+  const hidden = await tab.evaluate(stillHidden);
   check(`${w}px every animated element is visible after scrolling through${hidden.length ? ' (hidden: ' + hidden.slice(0, 3).join(' | ') + ')' : ''}`, hidden.length === 0);
   check(`${w}px the contact band is fully filled at the bottom of the page`, await tab.evaluate(() =>
     getComputedStyle(document.getElementById('contact'), '::before').transform === 'none' ||
     getComputedStyle(document.getElementById('contact'), '::before').transform === 'matrix(1, 0, 0, 1, 0, 0)'));
+  await tab.close();
+}
+
+// Jumping past the work (a nav link straight to Contact) leaves nothing in it half-revealed
+for (const [w, h, mobile] of [[1440, 900, false], [390, 844, true]]) {
+  tab = await open(w, h, mobile);
+  await tab.evaluate(() => scrollTo(0, 200));
+  await tab.waitForFunction(() => document.documentElement.classList.contains('scenes-on'), { timeout: 8000 }).catch(() => {});
+  await tab.evaluate(() => document.querySelector('.footer-links a[href="#faq"], a[href="#faq"]').click());
+  await wait(3000);
+  // Only what the reader has jumped past counts: Contact, below the target, has not been reached yet
+  const hidden = await tab.evaluate(() => [...document.querySelectorAll('#work .case-media picture, #work .site-media picture, #work [data-aos], #work h2, #work .group-title')]
+    .filter(el => { const cs = getComputedStyle(el); return cs.opacity !== '1' || /\b100%/.test(cs.clipPath); })
+    .map(el => (el.querySelector('img')?.alt || el.textContent.trim()).replace(/\s+/g, ' ').slice(0, 30)));
+  const top = await tab.evaluate(() => Math.round(document.getElementById('faq').getBoundingClientRect().top));
+  check(`${w}px a jump to #faq lands (${top}px) and leaves nothing in Work hidden${hidden.length ? ' (hidden: ' + hidden.slice(0, 3).join(' | ') + ')' : ''}`,
+    Math.abs(top) <= 100 && hidden.length === 0);
   await tab.close();
 }
 

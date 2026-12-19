@@ -452,6 +452,7 @@
      Both libraries are self-hosted and fetched once the page has loaded, so they never delay the
      first paint. With reduced motion nothing is fetched, and the page is complete without them. */
   const VENDOR = 'assets/vendor/';
+  const breathe = () => new Promise(r => setTimeout(r, 0));
   const fetchAsset = (tag, attrs) => new Promise((resolve, reject) => {
     const el = Object.assign(document.createElement(tag), attrs, { onload: resolve, onerror: reject });
     document.head.append(el);
@@ -466,6 +467,7 @@
         await fetchAsset('script', { src: VENDOR + 'gsap.min.js' });
         await fetchAsset('script', { src: VENDOR + 'ScrollTrigger.min.js' });
       } catch (e) { return; }
+      /* The setup pauses between steps (breathe), so a tap made meanwhile is answered at once */
       /* Real section heights first, so trigger points are measured against the final layout */
       root.classList.add('cv-all');
       const vh = innerHeight;
@@ -475,6 +477,7 @@
       try { await fetchAsset('link', { rel: 'stylesheet', href: VENDOR + 'aos.min.css' }); } catch (e) { return; }
       root.classList.add('motion-on');
       window.AOS.init({ once: true, duration: 700, easing: 'ease-out-cubic', offset: 40 });
+      await breathe();
       initScenes(onScreen);
     };
     /* Everything animated sits below the hero, so the libraries are fetched when the visitor first
@@ -489,40 +492,38 @@
     io.observe(topSentinel);
   }
 
-  function initScenes(onScreen) {
+  async function initScenes(onScreen) {
     const { gsap, ScrollTrigger } = window;
     gsap.registerPlugin(ScrollTrigger);
     const ease = 'power3.out';
-    const fresh = sel => gsap.utils.toArray(sel).filter(el => !onScreen(el));
     const once = (trigger, start = 'top 85%') => ({ trigger, start, once: true });
+    /* One job per element. Each scene measures the page when it is created, which adds up to most
+       of a second on a slow phone, so the jobs run nearest-first in slices of about 40ms with a
+       pause between slices: a tap is never kept waiting. An element the reader reaches before its
+       job has run is already on screen by then and simply stays as it is. */
+    const jobs = [];
+    const add = (sel, scene, always = false) => document.querySelectorAll(sel).forEach(el =>
+      jobs.push({ top: el.getBoundingClientRect().top, run: () => { if (always || !onScreen(el)) scene(el); } }));
 
     /* Section titles rise out of a mask, the way the name does in the hero */
-    fresh('.section-head h2, .contact h2').forEach(h => {
-      gsap.fromTo(h, { clipPath: 'inset(0% 0% 100% 0%)', yPercent: 35 }, {
-        clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 1, ease, scrollTrigger: once(h.parentElement, 'top 88%'),
-        onComplete: () => gsap.set(h, { clearProps: 'clipPath,transform' }),
-      });
-    });
+    add('.section-head h2, .contact h2', h => gsap.fromTo(h, { clipPath: 'inset(0% 0% 100% 0%)', yPercent: 35 }, {
+      clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 1, ease, scrollTrigger: once(h.parentElement, 'top 88%'),
+      onComplete: () => gsap.set(h, { clearProps: 'clipPath,transform' }),
+    }));
 
     /* Screenshots open from the bottom edge of their mat and settle into place */
-    fresh('.case-media picture, .site-media picture').forEach(pic => {
-      const trigger = once(pic.parentElement);
-      gsap.fromTo(pic, { clipPath: 'inset(100% 0% 0% 0%)' }, {
-        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.out', scrollTrigger: trigger,
-        onComplete: () => gsap.set(pic, { clearProps: 'clipPath' }),
-      });
-      gsap.fromTo(pic.querySelector('img'), { yPercent: 14 }, {
-        yPercent: 0, duration: 1.3, ease, scrollTrigger: { ...trigger },
-        onComplete() { gsap.set(this.targets(), { clearProps: 'transform' }); },
-      });
+    add('.case-media picture, .site-media picture', pic => {
+      const img = pic.querySelector('img');
+      gsap.timeline({ scrollTrigger: once(pic.parentElement), onComplete: () => gsap.set([pic, img], { clearProps: 'clipPath,transform' }) })
+        .fromTo(pic, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.out' }, 0)
+        .fromTo(img, { yPercent: 14 }, { yPercent: 0, duration: 1.3, ease }, 0);
     });
 
     /* The orange marker over each group of work draws itself */
-    fresh('.group-title').forEach(el => gsap.fromTo(el, { '--bar': 0 }, { '--bar': 1, duration: 1.1, ease, scrollTrigger: once(el) }));
+    add('.group-title', el => gsap.fromTo(el, { '--bar': 0 }, { '--bar': 1, duration: 1.1, ease, scrollTrigger: once(el) }));
 
     /* Process: the bar follows the reader through the four steps and lights each number */
-    const steps = document.querySelector('.steps');
-    if (steps) {
+    add('.steps', steps => {
       const items = [...steps.children];
       const light = p => items.forEach((li, i) => li.classList.toggle('is-lit', p > i / items.length));
       gsap.fromTo(steps, { '--progress': 0 }, {
@@ -530,37 +531,38 @@
         scrollTrigger: { trigger: steps, start: 'top 80%', end: 'bottom 55%', scrub: 0.6,
           onUpdate: self => light(self.progress), onRefresh: self => light(self.progress) },
       });
-    }
+    }, true);
 
-    /* Tools arrive in small batches as each group scrolls in */
-    const chips = fresh('.tool-grid li');
-    gsap.set(chips, { opacity: 0, y: 14 });
-    ScrollTrigger.batch(chips, {
-      start: 'top 92%', once: true,
-      onEnter: batch => gsap.to(batch, { opacity: 1, y: 0, duration: 0.5, ease, stagger: 0.035, overwrite: true }),
-    });
+    /* Each group of tools arrives as one staggered line */
+    add('.tool-grid', grid => gsap.fromTo(grid.children, { opacity: 0, y: 14 }, {
+      opacity: 1, y: 0, duration: 0.5, ease, stagger: 0.035, scrollTrigger: once(grid, 'top 92%'),
+      onComplete() { gsap.set(this.targets(), { clearProps: 'opacity,transform' }); },
+    }));
 
     /* Photos drift a little inside their frames */
-    gsap.utils.toArray('.photo-strip img, .portrait img').forEach(img => {
-      gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, {
-        yPercent: 5, scale: 1.12, ease: 'none',
-        scrollTrigger: { trigger: img.closest('li, .portrait'), start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-    });
+    add('.photo-strip img, .portrait img', img => gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, {
+      yPercent: 5, scale: 1.12, ease: 'none',
+      scrollTrigger: { trigger: img.closest('li, .portrait'), start: 'top bottom', end: 'bottom top', scrub: true },
+    }), true);
 
     /* The contact band fills up from the bottom as it comes into view */
-    const contact = document.getElementById('contact');
-    if (contact && !onScreen(contact)) {
-      gsap.fromTo(contact, { '--wipe': 0 }, {
-        '--wipe': 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top bottom', end: 'top 40%', scrub: 0.5 },
-      });
-    }
+    add('#contact', contact => gsap.fromTo(contact, { '--wipe': 0 }, {
+      '--wipe': 1, ease: 'none', scrollTrigger: { trigger: contact, start: 'top bottom', end: 'top 40%', scrub: 0.5 },
+    }));
 
     /* The footer wordmark climbs into place */
-    gsap.fromTo('.footer-wordmark span', { yPercent: 70 }, {
+    add('.site-footer', footer => gsap.fromTo(footer.querySelectorAll('.footer-wordmark span'), { yPercent: 70 }, {
       yPercent: 0, ease: 'none', stagger: 0.12,
-      scrollTrigger: { trigger: '.site-footer', start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
-    });
+      scrollTrigger: { trigger: footer, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 },
+    }), true);
+
+    jobs.sort((x, y) => Math.abs(x.top) - Math.abs(y.top));
+    let slice = performance.now();
+    for (const job of jobs) {
+      job.run();
+      if (performance.now() - slice > 40) { await breathe(); slice = performance.now(); }
+    }
+    root.classList.add('scenes-on');
   }
 
   /* ── In-page links ───────────────────────────────────────── */
