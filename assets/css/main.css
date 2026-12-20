@@ -352,13 +352,16 @@ p { font-size: clamp(0.92rem, 1.1vw, 1.02rem); font-weight: 400; line-height: 1.
    too short would leave the next one starting inside its content, which confuses the scrollbar
    and contrast audits. */
 .section { content-visibility: auto; contain-intrinsic-size: auto 1700px; }
-#work { contain-intrinsic-size: auto 2950px; }
+#work { contain-intrinsic-size: auto 4800px; }
 #process, #faq, #contact { contain-intrinsic-size: auto 900px; }
 @media (max-width: 860px) {
   .section { contain-intrinsic-size: auto 1950px; }
-  #work { contain-intrinsic-size: auto 5300px; }
+  #work { contain-intrinsic-size: auto 8200px; }
   #process { contain-intrinsic-size: auto 1350px; }
   #faq, #contact { contain-intrinsic-size: auto 850px; }
+}
+@media (max-width: 560px) {
+  #work { contain-intrinsic-size: auto 7100px; }
 }
 /* Before an in-page jump every section is laid out once, so the target position is exact */
 .cv-all .section { content-visibility: visible; }

@@ -74,7 +74,7 @@ Sections use `content-visibility: auto`, so phones skip laying out what is far b
 
 ## Components
 
-- **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Every project card opens one, the three AI cases and the five websites alike. Each has Context, What I built and Outcome, plus a note when the repository is private. A website card is a button around the screenshot and text; its outside link (live site or GitHub) sits after the button, since links cannot go inside one.
+- **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Every project card opens one, including the eight AI, data and automation cases and the five websites. Each has Context, What I built and Outcome, with confidentiality or repository information where applicable. A website card is a button around the screenshot and text; its outside link (live site or GitHub) sits after the button, since links cannot go inside one.
 - **Mobile menu**: a full-height panel under the sticky header. Opening it moves focus to the first link, makes the page `inert` and locks scrolling; Escape closes it and gives focus back to the toggle.
 - **FAQ**: native `<details>`, mirrored in the `FAQPage` JSON-LD in the head. Change both together.
 - **Stack**: icons come from one inline SVG sprite at the end of `index.html`, built by `tools/icons.mjs` from simple-icons. It is inline because browsers block `<use>` references to a separate SVG file when the page is opened from disk.
@@ -90,11 +90,11 @@ Order of detection: `?lang=` in the URL, then the saved choice, then an English 
 1. CodingHQ is the only organisation named as a role (co-founder and CTO). Client websites are named as projects, never as employers.
 2. No invented numbers, testimonials, logos or results. Every figure on the page comes from the project's own data, report or repository.
 3. Work that was never commissioned is labelled **Concept** (an unsolicited redesign) or **Proposal** (pitched and not taken up). Live sites are labelled **Live** and linked.
-4. Repositories are linked only when they are public. Otherwise the case study says the code is private and can be shown on a call.
+4. Repositories are linked only when they are public. Private repositories are identified as such. Anonymized company projects use generic titles, technical diagrams and documented outcomes, with the project identity and company data kept confidential.
 5. Results are reported honestly, including what did not work (for example the hybrid recommender that lost to the recency baseline).
 6. Only the public phone number is used. The private details that must never appear are listed in `tools/forbidden.local.txt`, which is kept out of git; `tools/check.mjs` scans every text file and every PDF (the CV included) for them.
 7. Plain words: no "elevate", "seamless", "unleash" or "cutting-edge"; no exclamation marks; sentence case for headings in the copy, uppercase only through CSS.
 
 ## Images
 
-`tools/images.py` builds every picture from the original files as AVIF and WebP at two widths. Each `<img>` has `alt`, `width`, `height`, a `srcset` and `loading="lazy"` below the fold. Images are shown in colour. The hero artwork keeps its black and white treatment: it is part of the hero, which does not change. Dashboard captures are cropped below their header so no school or company name appears. No stock or borrowed images.
+`tools/images.py` builds the original photographs and captures as AVIF and WebP at two widths. `tools/case-diagrams.py` builds bilingual architecture and benchmark illustrations from anonymized project details. Each `<img>` has `alt`, `width`, `height`, a `srcset` and `loading="lazy"` below the fold. Images are shown in colour. The hero artwork keeps its black and white treatment: it is part of the hero, which does not change. Dashboard captures are cropped below their header so no school or company name appears. No stock or borrowed images.

@@ -41,13 +41,13 @@
     expertiseTitle: 'Mes domaines.',
     exp1Title: 'Applications LLM et recherche augmentée (RAG)',
     exp1Text: "Des assistants qui répondent à partir d'un ensemble de documents défini au lieu de deviner. Je découpe et vectorise les sources, je les stocke dans une base vectorielle et je branche un modèle qui répond à partir de ce qu'il a retrouvé, derrière un chat web ou un bot Telegram.",
-    exp1Link: 'Voir LangApp',
+    exp1Link: "Voir l'assistant de veille",
     exp2Title: 'Machine learning et recommandation',
     exp2Text: "Des modèles qui classent, catégorisent et prédisent, évalués sur des données mises de côté avant qu'on s'y fie. Je soigne les parties ingrates : des découpages propres, des références difficiles à battre, et le dire quand un modèle ne les bat pas.",
     exp2Link: "Voir l'étude de recommandation",
     exp3Title: 'Automatisation de workflows',
     exp3Text: "Des pipelines qui mènent une tâche récurrente de l'entrée au résultat final, pour que personne n'ait à recopier des données d'un onglet à l'autre. Un webhook ou un dossier en entrée, des agents IA au milieu, un document, un fichier ou un message en sortie.",
-    exp3Link: 'Voir le classeur de factures',
+    exp3Link: "Voir l'automatisation ERP",
     exp4Title: 'Données et web',
     exp4Text: "Nettoyage, analyse et tableaux de bord d'un côté ; des sites rapides et responsive de l'autre. L'essentiel de mon travail web est écrit à la main en HTML, SCSS et JavaScript, pensé pour charger vite et bien se lire sur téléphone.",
     exp4Link: 'Voir les sites web',
@@ -61,6 +61,94 @@
     tagResearch: 'Recherche',
     tagPrototype: 'Prototype',
     tagOpenSource: 'Open source',
+    tagCompany: 'Projet en entreprise',
+    tagPersonal: 'Projet personnel',
+    statusImplemented: 'Implémenté',
+    statusPublishedWorkflow: 'Workflow publié',
+    anonymousNote: "L'identité du projet et les données de l'entreprise sont confidentielles. Les illustrations présentent l'implémentation technique.",
+
+    ragAvif: 'assets/img/work/strategic-rag-fr-800.avif 800w, assets/img/work/strategic-rag-fr-1600.avif 1600w',
+    ragSrc: 'assets/img/work/strategic-rag-fr-800.webp',
+    ragWebp: 'assets/img/work/strategic-rag-fr-800.webp 800w, assets/img/work/strategic-rag-fr-1600.webp 1600w',
+    ragAlt: "Schéma d'architecture montrant l'indexation des sources, la recherche hybride et les réponses sourcées",
+    ragMetric: 'signaux de recherche, lexical et vectoriel',
+    ragTitle: 'Assistant de veille stratégique',
+    ragSub: 'Un système RAG qui recherche les articles collectés, reclasse les preuves et produit des réponses et rapports sourcés avec des modèles hébergés localement.',
+    ragRole: 'Ingénierie RAG et intégration de modèles',
+    ragContext: "Une plateforme de veille stratégique collecte des articles de sources externes. Les analystes doivent pouvoir interroger ces contenus, retrouver les preuves pertinentes et produire des rapports rattachant chaque affirmation à ses sources.",
+    ragB1: "Un pipeline d'ingestion et d'indexation qui découpe les articles en segments, calcule les embeddings Qwen3 via un service de modèles FastAPI local et les stocke dans PostgreSQL avec pgvector.",
+    ragB2: 'Une recherche hybride, lexicale et vectorielle, suivie d’un reclassement adapté au métier qui sélectionne les preuves transmises au modèle de génération.',
+    ragB3: 'Un pipeline de réponse avec Gemma qui fournit les références des sources et réutilise les preuves retrouvées pour produire des rapports PDF détaillés.',
+    ragFigure: "La couche de recherche combine les contenus indexés et la question de l'utilisateur, reclasse les résultats, puis transmet à Gemma le contexte et les références des sources.",
+    ragOutcome: "Le module implémenté relie la collecte d'articles, la recherche hybride et l'inférence locale à une interface de chat stratégique. Il conserve les sources des requêtes pour assurer la traçabilité. L'accent est mis sur la génération fondée sur les preuves et la reproductibilité de la recherche.",
+
+    crawlerAvif: 'assets/img/work/intelligence-crawler-fr-800.avif 800w, assets/img/work/intelligence-crawler-fr-1600.avif 1600w',
+    crawlerSrc: 'assets/img/work/intelligence-crawler-fr-800.webp',
+    crawlerWebp: 'assets/img/work/intelligence-crawler-fr-800.webp 800w, assets/img/work/intelligence-crawler-fr-1600.webp 1600w',
+    crawlerAlt: "Schéma du pipeline de données montrant la collecte d'articles, l'enrichissement NLP et la déduplication",
+    crawlerMetric: 'familles de sources, des flux RSS aux réseaux sociaux',
+    crawlerTitle: 'Crawler intelligent et enrichissement de données',
+    crawlerSub: 'Un pipeline Python qui collecte des articles de sources multiples, élimine les doublons et extrait entités, thèmes et sentiments pour la veille stratégique.',
+    crawlerRole: 'Ingénierie des pipelines de données et du NLP',
+    crawlerContext: "La veille stratégique dépend de la collecte d'informations récentes issues de sources variées. Ces données hétérogènes peuvent contenir des articles en double, des métadonnées incomplètes et des contenus de qualité inégale.",
+    crawlerB1: 'Des collecteurs pour flux RSS, API d’actualité, pages web ciblées et sources sociales, avec Python, Scrapy et une extraction par navigateur selon les besoins.',
+    crawlerB2: 'Une couche de traitement pour filtrer les doublons, évaluer la fraîcheur et la qualité, extraire les entités nommées, les thèmes, les sentiments et les métadonnées géographiques.',
+    crawlerB3: 'Une intégration par API qui transmet les contenus collectés à la plateforme de veille, avec des contrôles de santé et un suivi des performances des crawlers.',
+    crawlerFigure: 'Les collecteurs sont découplés du traitement NLP. Plusieurs formats de sources peuvent ainsi produire des données enrichies et dédupliquées pour la même API.',
+    crawlerOutcome: "Un service de collecte modulaire qui fournit des articles enrichis à la plateforme de veille stratégique. Le dépôt comprend des vérifications de l'intégration API, de l'état du service, des délais d'exécution et de la recherche multilingue.",
+
+    erpAvif: 'assets/img/work/business-erp-fr-800.avif 800w, assets/img/work/business-erp-fr-1600.avif 1600w',
+    erpSrc: 'assets/img/work/business-erp-fr-800.webp',
+    erpWebp: 'assets/img/work/business-erp-fr-800.webp 800w, assets/img/work/business-erp-fr-1600.webp 1600w',
+    erpAlt: "Schéma d'architecture des workflows IA reliant les entrées, la validation humaine et un ERP",
+    erpMetric: 'critères de recette CRM conformes en développement',
+    erpTitle: "Automatisation des processus métier par l'IA",
+    erpSub: "Une intégration ERP événementielle qui qualifie les prospects, génère des documents, surveille les projets et prépare les actions contrôlées d'un assistant.",
+    erpRole: 'Intégration ERP, automatisation et IA',
+    erpStatus: 'Workflows principaux implémentés, assistant en préproduction',
+    erpContext: "Une entreprise de services doit coordonner les demandes commerciales, les propositions, les contrats et le suivi des projets dans un ERP partagé. Les tâches récurrentes de gestion documentaire et de CRM peuvent être déclenchées par des événements structurés et assistées par l'IA.",
+    erpB1: 'Des workflows n8n reliés à Odoo pour qualifier les prospects, préparer les documents commerciaux et surveiller les projets, avec des sorties IA structurées.',
+    erpB2: "Un socle commun pour les appels à l'IA, le suivi des coûts, la reprise des événements et les alertes d'exploitation.",
+    erpB3: 'Un assistant conversationnel Telegram qui respecte les droits d’accès aux documents et exige une confirmation explicite avant les actions d’écriture proposées.',
+    erpFigure: "Les formulaires, documents et messages déclenchent des workflows n8n qui relient le traitement IA à Odoo, avec une validation humaine des actions proposées par l'assistant.",
+    erpOutcome: "La recette CRM en développement a relevé 24 critères conformes et deux critères supplémentaires à valider par une personne. L'assistant dispose de vérifications hors ligne et de premiers essais en préproduction. Sa recette complète en conditions réelles reste à réaliser.",
+
+    jobsAvif: 'assets/img/work/job-alerts-fr-800.avif 800w, assets/img/work/job-alerts-fr-1600.avif 1600w',
+    jobsSrc: 'assets/img/work/job-alerts-fr-800.webp',
+    jobsWebp: 'assets/img/work/job-alerts-fr-800.webp 800w, assets/img/work/job-alerts-fr-1600.webp 1600w',
+    jobsAlt: "Graphique comparant les scores F1 de Qwen et GLiNER sur neuf CV fictifs, et pipeline d'alertes emploi",
+    jobsScore: '88,2 %',
+    jobsMetric: 'de score F1 pour l’extraction de faits de CV avec un modèle local',
+    jobsTitle: 'Alertes emploi intelligentes',
+    jobsSub: "Une automatisation personnelle qui collecte des offres, les rapproche de profils modifiables extraits de CV et envoie les alertes pertinentes sur Telegram.",
+    jobsStatus: 'Déployé, collecte et livraison activées',
+    jobsContext: "Les offres d'emploi publiées dans les chaînes WhatsApp passent facilement inaperçues. Je voulais un service capable de collecter les nouvelles annonces, de les rapprocher de profils de recherche individuels et d'alerter les personnes concernées.",
+    jobsB1: 'Une collecte planifiée toutes les 15 minutes, avec points de reprise persistants, déduplication et reprises indépendantes des envois.',
+    jobsB2: "Un formulaire privé qui extrait localement des informations structurées d'un CV et permet à la personne de corriger son profil. Le CV d'origine est supprimé après extraction.",
+    jobsB3: 'Un benchmark comparant Qwen3.5 0.8B et GLiNER2.5 sur neuf CV fictifs, en français, en anglais et bilingues, suivi d’un pipeline de rapprochement et de livraison sur Telegram.',
+    jobsFigure: "À gauche, les scores F1 d'extraction comparés sur neuf CV fictifs. À droite, les profils extraits alimentent le pipeline de rapprochement et d'alertes.",
+    jobsOutcome: "Sur le corpus fictif, Qwen a atteint 88,2 % de F1 contre 78,4 % pour GLiNER, avec une latence CPU médiane de 12,07 s contre 0,69 s. Qwen a correctement retrouvé 11 des 13 fiches d'expérience professionnelle complètes. Le modèle le plus précis a été choisi pour l'extraction des profils, et la collecte planifiée et la livraison ont été activées en décembre 2026.",
+    jobsNote: 'Le graphique présente les résultats du benchmark sur les CV fictifs. Aucun CV personnel ni contenu réel des chaînes emploi n’est affiché.',
+
+    socialAvif: 'assets/img/work/social-publishing-fr-800.avif 800w, assets/img/work/social-publishing-fr-1600.avif 1600w',
+    socialSrc: 'assets/img/work/social-publishing-fr-800.webp',
+    socialWebp: 'assets/img/work/social-publishing-fr-800.webp 800w, assets/img/work/social-publishing-fr-1600.webp 1600w',
+    socialAlt: 'Schéma du workflow de publication avec calendrier, génération de brouillons, validation et publication sur Facebook et LinkedIn',
+    socialMetric: 'workflows de développement pour la publication planifiée',
+    socialTitle: "Publication sur les réseaux sociaux assistée par l'IA",
+    socialSub: 'Un workflow éditorial pour générer textes et visuels, obtenir une validation humaine et planifier les publications sur deux réseaux sociaux.',
+    socialRole: "Ingénierie des workflows et gestion de l'état d'exécution",
+    socialContext: "Préparer et publier des posts à partir d'un calendrier éditorial nécessite du contenu, des visuels, une validation et une planification fiable. Les révisions et les échecs partiels doivent être récupérables sans publier deux fois le même post.",
+    socialB1: 'Sept workflows n8n initiaux, ensuite regroupés en un seul, qui préparent un texte en français et un visuel, demandent la validation d’une révision enregistrée et planifient les contenus approuvés.',
+    socialB2: 'Un modèle PostgreSQL persistant des tâches et des révisions, avec des liens de validation à durée limitée et une nouvelle approbation après régénération.',
+    socialB3: 'Des résultats de publication distincts pour Facebook et LinkedIn, avec reprise des mises à jour du calendrier et des notifications.',
+    socialFigure: 'Le calendrier éditorial déclenche la génération des brouillons. Toute révision repasse par la validation avant la publication planifiée et la livraison.',
+    socialCanvasAlt: 'Capture du véritable workflow n8n consolidé, avec neuf étapes identifiées par des couleurs et leurs connexions',
+    socialCanvasCaption: 'Le workflow n8n consolidé, organisé en neuf étapes, du routage du calendrier à la validation, à la publication et aux états terminaux.',
+    socialBranchAlt: "Capture de la branche n8n de génération d'images avec les chemins de génération ou de réutilisation, de calcul d'empreinte et de préparation du visuel",
+    socialBranchCaption: "Vue détaillée de la branche image dans n8n. Le workflow génère un visuel ou réutilise un fichier privé existant, calcule son empreinte et associe ses métadonnées à la publication.",
+    viewScreenshot: 'Voir la capture en grand',
+    socialOutcome: "Un test de concurrence local a relevé 20 tâches prises en charge par deux workers sans doublon. Le workflow consolidé est désormais publié dans n8n, avec des évolutions dans le brouillon de l'éditeur. La publication réelle de bout en bout reste à vérifier.",
 
     recsysAlt: "Page du tableau de bord de l'étude montrant l'audit des résultats du modèle hybride",
     recsysMetric: "des lectures portent sur des articles de moins d'un jour",
@@ -544,10 +632,14 @@
     /* One job per element. Each scene measures the page when it is created, which adds up to most
        of a second on a slow phone, so the jobs run nearest-first in slices of about 40ms with a
        pause between slices: a tap is never kept waiting. An element the reader reaches before its
-       job has run is already on screen by then and simply stays as it is. */
+       job has run is already on screen by then and simply stays as it is. An element above the
+       viewport (after a deep link to #contact, say) has been passed, so it gets no reveal either:
+       creating a one-shot trigger that is already past makes ScrollTrigger 3.15 kill it in the
+       middle of a refresh, which throws. */
     const jobs = [];
+    const reached = el => onScreen(el) || el.getBoundingClientRect().bottom <= 0;
     const add = (sel, scene, always = false) => document.querySelectorAll(sel).forEach(el =>
-      jobs.push({ top: el.getBoundingClientRect().top, run: () => { if (always || !onScreen(el)) scene(el); } }));
+      jobs.push({ top: el.getBoundingClientRect().top, run: () => { if (always || !reached(el)) scene(el); } }));
 
     /* Section titles rise out of a mask, the way the name does in the hero */
     add('.section-head h2, .contact h2', h => gsap.fromTo(h, { clipPath: 'inset(0% 0% 100% 0%)', yPercent: 35 }, {

@@ -2,7 +2,7 @@
 
 The single-page portfolio published at https://0d4vid.is-a.dev/ from the `main` branch with GitHub Pages. English by default, French through the toggle or `?lang=fr`.
 
-Sections: hero, statement, expertise, selected work (eight case studies: three AI and data projects, five websites), CodingHQ and CodeConnect, about, process, stack, FAQ and contact.
+Sections: hero, statement, expertise, selected work (thirteen case studies: eight AI, data and automation projects, five websites), CodingHQ and CodeConnect, about, process, stack, FAQ and contact.
 
 ## Local preview
 
@@ -38,6 +38,7 @@ Setup once: `cd tools && npm install`. Chrome must be installed.
 | `node tools/hero.mjs <dir>` and `python tools/diff.py <a> <b>` | Hero captures at 14 widths and a pixel diff, to prove a change left the hero alone. |
 | `node tools/og.mjs` | Renders `tools/og.html` into `assets/img/og.jpg`. |
 | `python tools/images.py [slug ...]` | Rebuilds the responsive images from the originals on David's machine and the app captures in `tools/sources`. |
+| `python tools/case-diagrams.py` | Rebuilds the bilingual, anonymized diagrams for the five new case studies as responsive AVIF and WebP images. |
 | `node tools/icons.mjs` | Rebuilds the inline stack icon sprite in `index.html`, each icon in its brand colour darkened until it reaches 3:1 on the paper. |
 | `node tools/vendor.mjs` | Copies AOS and GSAP from `tools/node_modules` into `assets/vendor`. Run after upgrading either package. |
 

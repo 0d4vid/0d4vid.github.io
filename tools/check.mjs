@@ -38,6 +38,7 @@ for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\
 const refs = [
   ...[...html.matchAll(/\b(?:href|src|content)="([^"#?:]+\.[a-z0-9]+)(?:[?#][^"]*)?"/g)].map(m => m[1]),
   ...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap(m => m[1].split(',').map(p => p.trim().split(/\s+/)[0])),
+  ...(js.match(/assets\/img\/[\w/-]+\.(?:avif|webp)/g) || []),
   ...[...css.matchAll(/url\(['"]?([^'")?#]+)/g)].map(m => 'assets/css/' + m[1]),
 ];
 for (const ref of new Set(refs)) {
@@ -101,9 +102,9 @@ for (const { src, out } of ASSETS) {
   if (!html.includes(`${name}?v=${hash(want)}"`)) fail('index.html', `${name} reference lacks the current ?v=${hash(want)}`);
 }
 
-// Weight budget for what the first visit downloads before images (uncompressed)
+// Weight budget for the thirteen bilingual case studies and their illustrated dialogs, before images (uncompressed).
 const own = ['index.html', ...ASSETS.map(a => a.out)].reduce((n, f) => n + statSync(join(ROOT, f)).size, 0);
-if (own > 200 * 1024) fail('budget', `HTML (with the icon sprite) + CSS + JS = ${Math.round(own / 1024)} KB > 200 KB`);
+if (own > 240 * 1024) fail('budget', `HTML (with the icon sprite) + CSS + JS = ${Math.round(own / 1024)} KB > 240 KB`);
 const imgs = execFileSync('git', ['ls-files', 'assets/img', 'assets/images'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 for (const f of imgs) {
   if (existsSync(join(ROOT, f)) && statSync(join(ROOT, f)).size > 300 * 1024) fail(f, `${Math.round(statSync(join(ROOT, f)).size / 1024)} KB > 300 KB`);

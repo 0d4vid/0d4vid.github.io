@@ -32,13 +32,29 @@ for (const id of dialogs) {
     return { open: d.open, inside: d.contains(document.activeElement), locked: getComputedStyle(document.documentElement).overflow === 'hidden' };
   }, id);
   check(`${id} opens with focus inside and the page locked`, state.open && state.inside && state.locked);
+  check(`${id} contains a captioned case-study image`, await tab.evaluate(async i => {
+    const figures = [...document.getElementById(i).querySelectorAll('.dialog-figure')];
+    if (!figures.length) return false;
+    for (const figure of figures) {
+      const img = figure.querySelector('img');
+      if (!img || !figure.querySelector('figcaption')?.textContent.trim()) return false;
+      img.scrollIntoView({ block: 'center', behavior: 'instant' });
+      try { await img.decode(); } catch { return false; }
+      if (!img.naturalWidth) return false;
+    }
+    return true;
+  }, id));
   await tab.keyboard.press('Escape'); await wait(300);
   check(`${id} closes on Escape and gives focus back`, await tab.evaluate(i => !document.getElementById(i).open && document.activeElement?.dataset?.dialog === i, id));
 }
 await tab.click('[data-lang-toggle]'); await wait(300);
 check('switches to French', await tab.evaluate(() => document.documentElement.lang === 'fr' && new URL(location.href).searchParams.get('lang') === 'fr'));
+check('case diagrams switch to French', await tab.$$eval('[data-i18n-attr*="srcset:"]', els =>
+  els.length > 0 && els.every(el => el.getAttribute('srcset').includes('-fr-'))));
 await tab.click('[data-lang-toggle]'); await wait(300);
 check('switches back to English', await tab.evaluate(() => document.documentElement.lang === 'en'));
+check('case diagrams switch back to English', await tab.$$eval('[data-i18n-attr*="srcset:"]', els =>
+  els.length > 0 && els.every(el => el.getAttribute('srcset').includes('-en-'))));
 await tab.evaluate(() => document.querySelector('a[href="#codinghq"]').click()); await wait(2600);
 check('counters end on their real values', await tab.$$eval('[data-count]', els => els.every(e => e.textContent === e.dataset.count)));
 await tab.close();

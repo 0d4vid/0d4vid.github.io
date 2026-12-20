@@ -33,6 +33,8 @@ IMAGES = [
     ('work/recsys-recommend', DASH / 'dashboard_1_recommander.png', DASH_BODY, (800, 1600)),
     ('work/langapp', SOURCES / 'langapp-chat.png', None, (800, 1600)),
     ('work/invoice', SOURCES / 'invoice-dashboard.png', None, (800, 1600)),
+    ('work/social-workflow-overview', SOURCES / 'social-workflow-overview.png', None, (800, 1600)),
+    ('work/social-workflow-image-branch', SOURCES / 'social-workflow-image-branch.png', None, (800, 1440)),
     ('work/flashart-grid', SOURCES / 'flashart-grid.png', None, (800, 1440)),
     ('work/explora-figma', SOURCES / 'explora-figma.jpg', None, (800, 1600)),
     ('work/messager-menu', SOURCES / 'messager-menu.png', None, (800, 1440)),
