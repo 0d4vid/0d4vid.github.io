@@ -29,7 +29,7 @@ The reference for anyone changing the portfolio. The hero is fixed; everything b
 | `--ease-out` | `cubic-bezier(.22, 1, .36, 1)` | Every transition |
 | `--d-hover` | `240ms` | Hover transitions |
 
-Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is drawn by CSS `content`, so it is neither read aloud nor held to contrast rules.
+Text never goes lighter than `--ink-3`. Decorative type (the footer wordmark) is drawn by CSS `content`, so it is neither read aloud nor held to contrast rules. The wordmark sits behind the footer columns, sized with container units (`100cqw / 5.6`, the name being 5.53 em wide) so the whole name fits at every width. Its fill is 12% orange, the most it can be while the `--ink-3` column titles keep 4.5:1 where they cross a letter.
 
 ## Type
 
@@ -74,7 +74,7 @@ Sections use `content-visibility: auto`, so phones skip laying out what is far b
 
 ## Components
 
-- **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Each one has Context, What I built and Outcome, plus a note when the repository is private.
+- **Case studies** are native `<dialog>` elements written in the HTML, so search engines read them and the browser handles focus, Escape and the inert background. Every project card opens one, the three AI cases and the five websites alike. Each has Context, What I built and Outcome, plus a note when the repository is private. A website card is a button around the screenshot and text; its outside link (live site or GitHub) sits after the button, since links cannot go inside one.
 - **Mobile menu**: a full-height panel under the sticky header. Opening it moves focus to the first link, makes the page `inert` and locks scrolling; Escape closes it and gives focus back to the toggle.
 - **FAQ**: native `<details>`, mirrored in the `FAQPage` JSON-LD in the head. Change both together.
 - **Stack**: icons come from one inline SVG sprite at the end of `index.html`, built by `tools/icons.mjs` from simple-icons. It is inline because browsers block `<use>` references to a separate SVG file when the page is opened from disk.

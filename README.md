@@ -2,7 +2,7 @@
 
 The single-page portfolio published at https://0d4vid.is-a.dev/ from the `main` branch with GitHub Pages. English by default, French through the toggle or `?lang=fr`.
 
-Sections: hero, statement, expertise, selected work (three AI and data case studies, five websites), CodingHQ and CodeConnect, about, process, stack, FAQ and contact.
+Sections: hero, statement, expertise, selected work (eight case studies: three AI and data projects, five websites), CodingHQ and CodeConnect, about, process, stack, FAQ and contact.
 
 ## Local preview
 
